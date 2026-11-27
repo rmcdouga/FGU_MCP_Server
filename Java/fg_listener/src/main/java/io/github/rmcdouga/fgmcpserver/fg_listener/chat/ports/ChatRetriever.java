@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.*;
 
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 
@@ -88,7 +89,7 @@ public interface ChatRetriever {
 	    }
 	}
 
-	Optional<QueryBatch> pollForChatEvents(int cursor, Duration waitTime);
+	Optional<QueryBatch> pollForChatEvents(CursorLocation cursor, Duration waitTime);
 
 	/** A command dispatched to the FG MCP bridge, with routing/timeout metadata. */
 	public record BridgeCommand(

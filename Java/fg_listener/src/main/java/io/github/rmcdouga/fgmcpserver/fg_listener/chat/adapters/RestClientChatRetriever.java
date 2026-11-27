@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 
 public class RestClientChatRetriever implements ChatRetriever {
@@ -50,11 +51,11 @@ public class RestClientChatRetriever implements ChatRetriever {
 	}
 
 	@Override
-	public Optional<QueryBatch> pollForChatEvents(int cursor, Duration waitTime) {
+	public Optional<QueryBatch> pollForChatEvents(CursorLocation cursor, Duration waitTime) {
 		try {
 			var events = restClient.get()
 					   .uri(ub->ub.path(CHAT_EVENTS_PATH)
-					   			  .queryParam("after", cursor)
+					   			  .queryParam("after", cursor.asInteger())
 					   			  .queryParam("limit", 50)
 					   			  .queryParam("wait", waitTime.toSeconds())
 					   			  .build())

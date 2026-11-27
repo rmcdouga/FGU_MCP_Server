@@ -2,6 +2,8 @@ package io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain;
 
 public record CursorLocation(Integer location) {
 	
+	public static final CursorLocation ZERO = CursorLocation.fromInteger(0);
+
 	public CursorLocation {
 		if (location < 0) {
 			throw new IllegalArgumentException("Cursor location cannot be negative: " + location);

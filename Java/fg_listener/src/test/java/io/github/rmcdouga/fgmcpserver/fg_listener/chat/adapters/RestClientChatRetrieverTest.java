@@ -28,6 +28,7 @@ import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.ConfigJson;
 import io.github.rmcdouga.fgmcpserver.fg_listener.FgListenerApplication;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
@@ -357,7 +358,7 @@ class RestClientChatRetrieverTest {
 						.withBody(CHAT_EVENTS_RESPONSE_SUCCESS_NO_ENTRIES)));
 
 		// Act
-		QueryBatch events = underTest.pollForChatEvents(0, Duration.ofSeconds(5)).orElseThrow();
+		QueryBatch events = underTest.pollForChatEvents(CursorLocation.ZERO, Duration.ofSeconds(5)).orElseThrow();
 
 		// Assert
 		assertThat(events).usingRecursiveComparison()
@@ -435,7 +436,7 @@ class RestClientChatRetrieverTest {
 						.withBody(CHAT_EVENTS_RESPONSE_SUCCESS_WITH_ENTRIES)));
 
 		// Act
-		var events = underTest.pollForChatEvents(0, Duration.ofSeconds(5)).orElseThrow();
+		var events = underTest.pollForChatEvents(CursorLocation.ZERO, Duration.ofSeconds(5)).orElseThrow();
 		
 		// Assert
 		assertThat(events).usingRecursiveComparison()

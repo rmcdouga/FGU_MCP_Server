@@ -14,6 +14,7 @@ import org.springframework.web.client.RestClient;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import tools.jackson.databind.json.JsonMapper;
@@ -43,8 +44,13 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever) {
-		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor());
+	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ListenerState listenerState) {
+		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), listenerState);
+	}
+	
+	@Bean
+	ListenerState listenerState() {
+		return new ListenerState();
 	}
 	
 	@Profile("!disable-main-app-runner")

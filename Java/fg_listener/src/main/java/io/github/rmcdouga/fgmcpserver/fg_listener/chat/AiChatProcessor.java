@@ -7,6 +7,7 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
 
@@ -21,22 +22,21 @@ public class AiChatProcessor {
 	
 	private final ChatRetriever chatRetriever;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
+	private final ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
 	
 	// State
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
-	private int cursor = 0;	// Cursor for tracking the position in the chat message stream.
 	
 	
-	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService) {
+	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, ListenerState listenerState) {
 		this.chatRetriever = chatRetriever;
 		this.executorService = executorService;
+		this.listenerState = listenerState;
 	}
 	
 	public void startProcessing() {
-		// TODO: Initialize ListenerState (not implemented yet)
-		var listenerState = new ListenerState();
 		while (!stopProcessing) {
-			chatRetriever.pollForChatEvents(cursor, WAIT_TIME)
+			chatRetriever.pollForChatEvents(listenerState.cursor(), WAIT_TIME)
 					     .ifPresent(msg->run(msg, listenerState));
 		}
 	}
@@ -56,8 +56,7 @@ public class AiChatProcessor {
 			// Post the response back to the bridge using the chatRetriever.
 			// Update the status of each chat message to "done" in the listener state.
 		}
-		// TODO: Update the listener state with the new cursor position after processing the batch.
-		cursor = queryBatch.cursor();
+		listenerState.cursor(CursorLocation.fromInteger(queryBatch.cursor()));
 	}
 	
 	/**
