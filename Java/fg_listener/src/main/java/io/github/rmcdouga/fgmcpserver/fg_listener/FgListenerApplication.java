@@ -1,9 +1,12 @@
 package io.github.rmcdouga.fgmcpserver.fg_listener;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.Executors;
 
+import org.springframework.boot.ApplicationArguments;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -15,6 +18,7 @@ import org.springframework.web.client.RestClient;
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
@@ -47,8 +51,15 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ListenerState listenerState, ListenerStateStore listenerStateStore) {
-		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), listenerState, listenerStateStore);
+	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ListenerState listenerState,
+			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig) {
+		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), listenerState,
+				listenerStateStore, runtimeConfig.campaignLock());
+	}
+
+	@Bean
+	ListenerRuntimeConfig runtimeConfig(ApplicationArguments arguments) {
+		return ListenerRuntimeConfig.from(arguments);
 	}
 	
 	@Bean
@@ -70,13 +81,32 @@ public class FgListenerApplication {
 	
 	@Profile("!disable-main-app-runner")
 	@Bean
-    ApplicationRunner callAiChatProcessor(AiChatProcessor aiChatProcessor) {
+    ApplicationRunner callAiChatProcessor(AiChatProcessor aiChatProcessor, ChatRetriever chatRetriever,
+    		ListenerRuntimeConfig runtimeConfig, tools.jackson.databind.ObjectMapper objectMapper) {
         return _ -> {
-        	// Start processing chat messages in a separate thread.
+        	if (runtimeConfig.checkMode()) {
+        		var bridgeStatus = chatRetriever.bridgeStatus();
+        		String connectedCampaign = bridgeStatus
+        				.flatMap(status -> java.util.Optional.ofNullable(status.context()).map(ChatRetriever.BridgeStatus.Context::campaign))
+        				.orElse(null);
+        		boolean connected = bridgeStatus
+        				.flatMap(status -> java.util.Optional.ofNullable(status.connected()))
+        				.orElse(false);
+        		Map<String, Object> output = new LinkedHashMap<>();
+        		output.put("authentication", "ChatGPT subscription");
+        		output.put("connected", connected);
+        		output.put("campaign", connectedCampaign);
+        		output.put("idle_ai_calls", 0);
+        		output.put("worker_mode", "persistent");
+        		output.put("campaign_mode", runtimeConfig.campaignMode());
+        		System.out.println(objectMapper.writeValueAsString(output));
+        		return;
+        	}
+        	if (runtimeConfig.onceMode()) {
+        		aiChatProcessor.runOnce();
+        		return;
+        	}
 			aiChatProcessor.startProcessing();
-			// Wait for Q in the console to stop processing.
-			
-			
         };
     }
 

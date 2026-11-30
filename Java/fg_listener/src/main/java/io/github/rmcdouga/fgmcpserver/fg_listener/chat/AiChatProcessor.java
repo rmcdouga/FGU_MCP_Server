@@ -1,13 +1,16 @@
 package io.github.rmcdouga.fgmcpserver.fg_listener.chat;
 
 import java.time.Duration;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionIdentity;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
@@ -24,24 +27,30 @@ public class AiChatProcessor {
 	private final ChatRetriever chatRetriever;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
 	private final ListenerStateStore listenerStateStore;
+	private final CampaignLock campaignLock;
 	private ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
 	
 	// State
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
 	
-	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, ListenerState listenerState, ListenerStateStore listenerStateStore) {
+	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, ListenerState listenerState,
+			ListenerStateStore listenerStateStore, CampaignLock campaignLock) {
 		this.chatRetriever = chatRetriever;
 		this.executorService = executorService;
 		this.listenerState = listenerState;
 		this.listenerStateStore = listenerStateStore;
+		this.campaignLock = campaignLock;
 	}
 	
 	public void startProcessing() {
 		while (!stopProcessing) {
-			chatRetriever.pollForChatEvents(listenerState.cursor(), WAIT_TIME)
-					     .ifPresent(this::run);
+			pollOnce(WAIT_TIME);
 		}
+	}
+
+	public void runOnce() {
+		pollOnce(WAIT_TIME);
 	}
 	
 	public void stopProcessing() throws InterruptedException {
@@ -50,6 +59,52 @@ public class AiChatProcessor {
 		executorService.awaitTermination(1, TimeUnit.MINUTES);
 	}
 	
+	private void pollOnce(Duration waitTime) {
+		chatRetriever.bridgeStatus().ifPresent(status -> {
+			if (!status.isBridgeUp()) {
+				return;
+			}
+			if (status.context() == null || status.session() == null || status.serverEpoch() == null) {
+				return;
+			}
+			String connectedCampaign = status.context().campaign();
+			if (connectedCampaign == null || connectedCampaign.isBlank()) {
+				return;
+			}
+			if (!campaignLock.matches(connectedCampaign)) {
+				log.info("Campaign lock active for {}; connected campaign is {}. Idling until match.",
+						campaignLock.campaign().orElse(""), connectedCampaign);
+				return;
+			}
+
+			var identity = new SessionIdentity(status.serverEpoch(), status.session());
+			if (!isCurrentSession(identity, connectedCampaign)) {
+				listenerState = ListenerState.forSession(identity, connectedCampaign, status.initialCursor());
+				listenerStateStore.save(listenerState);
+			}
+
+			chatRetriever.pollForChatEvents(listenerState.cursor(), waitTime)
+					.ifPresent(queryBatch -> onQueryBatch(queryBatch, identity, connectedCampaign, status.initialCursor()));
+		});
+	}
+
+	private void onQueryBatch(QueryBatch queryBatch, SessionIdentity expectedIdentity,
+			String campaign, CursorLocation initialCursor) {
+		if (!Objects.equals(queryBatch.serverEpoch(), expectedIdentity.serverEpoch())
+				|| !Objects.equals(queryBatch.session(), expectedIdentity.sessionId())) {
+			log.info("Bridge session changed while polling; resetting listener state");
+			listenerState = ListenerState.forSession(expectedIdentity, campaign, initialCursor);
+			listenerStateStore.save(listenerState);
+			return;
+		}
+		run(queryBatch);
+	}
+
+	private boolean isCurrentSession(SessionIdentity identity, String campaign) {
+		return listenerState.identity() != null
+				&& listenerState.identity().matches(identity)
+				&& Objects.equals(listenerState.campaign(), campaign);
+	}
 	
 	private void run(QueryBatch queryBatch) {
 		for (var query : queryBatch.queries()) {

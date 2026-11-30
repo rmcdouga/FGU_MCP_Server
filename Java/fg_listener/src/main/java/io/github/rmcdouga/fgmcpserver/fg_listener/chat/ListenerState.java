@@ -28,6 +28,10 @@ public record ListenerState(
 		return new ListenerState(identity, campaign, nextCursor, jobs);
 	}
 
+	public static ListenerState forSession(SessionIdentity identity, String campaign, CursorLocation cursor) {
+		return new ListenerState(identity, campaign, cursor, List.of());
+	}
+
 	public ListenerState recoverInterruptedJobs() {
 		return new ListenerState(identity, campaign, cursor, jobs.stream()
 				.map(Job::recoverAfterShutdown)
