@@ -1,9 +1,9 @@
 package io.github.rmcdouga.fgmcpserver.fg_listener.chat;
 
 import java.util.List;
-import java.util.Map;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.JobState;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 
 // This is placeholder for the state of the listener.  
@@ -11,16 +11,6 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 // This functionality has not yet been implemented.
 public class ListenerState {
 	public class Job {
-		enum JobState {
-			Queued,
-			Running,
-			Applying,
-			Posting,
-			Done,
-			Failed,
-			;
-		}
-
         public record JobRequest(
             QueryId queryId,
             String question,

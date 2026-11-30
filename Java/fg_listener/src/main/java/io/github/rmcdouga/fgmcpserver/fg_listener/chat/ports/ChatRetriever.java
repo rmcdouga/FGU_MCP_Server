@@ -20,8 +20,24 @@ public interface ChatRetriever {
 	        @Nullable Double lastSeenSeconds,
 	        Context context,
 	        Integer pendingCommands,
-	        Integer eventCursor
+	        Integer eventCursor,
+	        @Nullable Integer queryStartCursor
 	) {
+	    public BridgeStatus(
+	            String version,
+	            Integer protocol,
+	            String serverEpoch,
+	            Boolean connected,
+	            SessionId session,
+	            @Nullable Double lastSeenSeconds,
+	            Context context,
+	            Integer pendingCommands,
+	            Integer eventCursor
+	    ) {
+	        this(version, protocol, serverEpoch, connected, session, lastSeenSeconds,
+	                context, pendingCommands, eventCursor, eventCursor);
+	    }
+
 	    /** Server context embedded in a {@link BridgeStatus}. */
 	    public record Context(
 	            @Nullable String ruleset,
@@ -52,6 +68,11 @@ public interface ChatRetriever {
 	        							   .map(c -> c.equals(campaign))
 	        							   .orElse(false);
 	    }
+
+	    public CursorLocation initialCursor() {
+	        Integer cursor = queryStartCursor != null ? queryStartCursor : eventCursor;
+	        return CursorLocation.fromInteger(cursor != null ? cursor : 0);
+	    }
 	}
 	
 	public Optional<BridgeStatus> bridgeStatus();
@@ -63,7 +84,7 @@ public interface ChatRetriever {
 	        Integer cursor,
 	        Boolean missedEntries,
 	        String serverEpoch,
-	        String session
+	        SessionId session
 	) {
 
 	    /** A single query: the routing instructions, the raw request, and metadata. */
@@ -201,10 +222,25 @@ public interface ChatRetriever {
 	        Boolean ok,
 	        Data data
 	) {
+	    public boolean isConfirmed() {
+	        return Boolean.TRUE.equals(ok)
+	                && data != null
+	                && (Boolean.TRUE.equals(data.delivered()) || Boolean.TRUE.equals(data.duplicate()));
+	    }
+
 	    public record Data(
 	            String visibility,
-	            Boolean delivered
+	            Boolean delivered,
+	            Boolean duplicate
 	    ) {
+	        public Data {
+	            delivered = delivered != null ? delivered : false;
+	            duplicate = duplicate != null ? duplicate : false;
+	        }
+
+	        public Data(String visibility, Boolean delivered) {
+	            this(visibility, delivered, false);
+	        }
 	    }
 	}
 

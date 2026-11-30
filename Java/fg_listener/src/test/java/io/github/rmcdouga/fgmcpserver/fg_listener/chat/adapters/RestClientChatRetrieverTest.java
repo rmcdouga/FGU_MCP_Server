@@ -347,7 +347,7 @@ class RestClientChatRetrieverTest {
 	@Test
 	void testPollForChatEvents_Success_NoEntries() {
 		// Arrange
-		QueryBatch expected = new QueryBatch(List.of(), 1, false, "45e913d2e607dad3da96e4f2", "");
+		QueryBatch expected = new QueryBatch(List.of(), 1, false, "45e913d2e607dad3da96e4f2", SessionId.fromString(""));
 		
 		stubFor(WireMock.get(WireMock.urlPathEqualTo("/api/chat/queries"))
 				.withQueryParam("after", WireMock.equalTo("0"))
@@ -424,7 +424,7 @@ class RestClientChatRetrieverTest {
 				3,
 				false,
 				"45e913d2e607dad3da96e4f2",
-				"1794602634-294694"
+				SessionId.fromString("1794602634-294694")
 				);
 		
 		stubFor(WireMock.get(WireMock.urlPathEqualTo("/api/chat/queries"))
