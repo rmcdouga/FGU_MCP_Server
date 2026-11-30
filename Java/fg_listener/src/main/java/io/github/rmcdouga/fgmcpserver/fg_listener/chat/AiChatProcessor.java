@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
 
 /**
@@ -22,22 +23,24 @@ public class AiChatProcessor {
 	
 	private final ChatRetriever chatRetriever;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
-	private final ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
+	private final ListenerStateStore listenerStateStore;
+	private ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
 	
 	// State
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
 	
-	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, ListenerState listenerState) {
+	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, ListenerState listenerState, ListenerStateStore listenerStateStore) {
 		this.chatRetriever = chatRetriever;
 		this.executorService = executorService;
 		this.listenerState = listenerState;
+		this.listenerStateStore = listenerStateStore;
 	}
 	
 	public void startProcessing() {
 		while (!stopProcessing) {
 			chatRetriever.pollForChatEvents(listenerState.cursor(), WAIT_TIME)
-					     .ifPresent(msg->run(msg, listenerState));
+					     .ifPresent(this::run);
 		}
 	}
 	
@@ -48,7 +51,7 @@ public class AiChatProcessor {
 	}
 	
 	
-	private void run(QueryBatch queryBatch, ListenerState listenerState) {
+	private void run(QueryBatch queryBatch) {
 		for (var query : queryBatch.queries()) {
 			// Update the status of each chat message to "processing" in the listener state.
 			log.info("Processing chat message: " + query.request().question());
@@ -56,7 +59,8 @@ public class AiChatProcessor {
 			// Post the response back to the bridge using the chatRetriever.
 			// Update the status of each chat message to "done" in the listener state.
 		}
-		listenerState.cursor(CursorLocation.fromInteger(queryBatch.cursor()));
+		listenerState = listenerState.withCursor(CursorLocation.fromInteger(queryBatch.cursor()));
+		listenerStateStore.save(listenerState);
 	}
 	
 	/**

@@ -15,8 +15,11 @@ import org.springframework.web.client.RestClient;
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootApplication
@@ -44,13 +47,25 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ListenerState listenerState) {
-		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), listenerState);
+	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ListenerState listenerState, ListenerStateStore listenerStateStore) {
+		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), listenerState, listenerStateStore);
 	}
 	
 	@Bean
-	ListenerState listenerState() {
-		return new ListenerState();
+	ListenerStateStore listenerStateStore(JsonMapper jsonMapper, @Value("${fglistener.runtime.state.path:listener.state.json}") Path statePath) {
+		return new FileListenerStateStore(jsonMapper, statePath);
+	}
+
+	@Bean
+	ListenerState listenerState(ListenerStateStore listenerStateStore) {
+		return listenerStateStore.load();
+	}
+
+	@Bean(destroyMethod = "close")
+	ListenerRuntimeLock listenerRuntimeLock(@Value("${fglistener.runtime.state.path:listener.state.json}") Path statePath) {
+		Path absoluteStatePath = statePath.toAbsolutePath().normalize();
+		Path lockPath = absoluteStatePath.resolveSibling(absoluteStatePath.getFileName().toString() + ".lock");
+		return ListenerRuntimeLock.acquire(lockPath);
 	}
 	
 	@Profile("!disable-main-app-runner")
