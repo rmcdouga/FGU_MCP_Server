@@ -41,7 +41,10 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.Query
 @SpringBootTest(webEnvironment = WebEnvironment.NONE, 
 				classes = FgListenerApplication.class,
 				// Wiremock produces a lot of output, the following entries reduce that output.  They can be removed for debugging.
-				properties = {"logging.level.org.wiremock.spring=WARN", "logging.level.WireMock.wiremock=WARN"}
+				properties = {"logging.level.org.wiremock.spring=WARN", 
+							  "logging.level.WireMock.wiremock=WARN",
+							  "fglistener.runtime.state.path=restclientretrievertest.listener.state.json",	// So this test doesn't interfere with the main app's listener.state.json
+							 }
 
 				)
 @EnableWireMock(@ConfigureWireMock(
