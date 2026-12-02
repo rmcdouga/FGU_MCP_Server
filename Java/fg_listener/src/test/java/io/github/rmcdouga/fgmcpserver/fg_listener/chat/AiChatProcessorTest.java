@@ -13,6 +13,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 
@@ -26,7 +27,7 @@ class AiChatProcessorTest {
 				Optional.empty());
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			var processor = new AiChatProcessor(retriever, executor,
+			var processor = new AiChatProcessor(retriever, executor, new NoOpPlanner(),
 					ListenerState.empty(), stateStore, CampaignLock.lockedTo("Campaign B"));
 
 			processor.runOnce();
@@ -45,7 +46,7 @@ class AiChatProcessorTest {
 				Optional.of(new ChatRetriever.QueryBatch(List.of(), 10, false, "epoch-b", SessionId.fromString("session-b"))));
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			var processor = new AiChatProcessor(retriever, executor,
+			var processor = new AiChatProcessor(retriever, executor, new NoOpPlanner(),
 					ListenerState.empty(), stateStore, new CampaignLock());
 
 			processor.runOnce();
@@ -71,7 +72,7 @@ class AiChatProcessorTest {
 						8, false, "epoch-a", SessionId.fromString("session-a"))));
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			var processor = new AiChatProcessor(retriever, executor,
+			var processor = new AiChatProcessor(retriever, executor, new NoOpPlanner(),
 					ListenerState.empty(), stateStore, new CampaignLock());
 
 			processor.runOnce();
@@ -119,6 +120,13 @@ class AiChatProcessorTest {
 		@Override
 		public Optional<CommandResponse> bridgeCommand(BridgeCommand bridgeCommand) {
 			return Optional.empty();
+		}
+	}
+
+	private static final class NoOpPlanner implements ChatPlanner {
+		@Override
+		public PlanningResponse plan(QueryBatch.QueryEntry queryEntry) {
+			return new PlanningResponse("ok", true, false, "[]", null);
 		}
 	}
 }

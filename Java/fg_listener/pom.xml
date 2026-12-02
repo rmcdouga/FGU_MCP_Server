@@ -39,6 +39,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-restclient</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.springaicommunity</groupId>
+			<artifactId>spring-ai-acp-harness-client-boot-starter-codex</artifactId>
+			<version>0.8.0</version>
+		</dependency>
 
 		<!-- Testing Dependencies -->
 		<dependency>

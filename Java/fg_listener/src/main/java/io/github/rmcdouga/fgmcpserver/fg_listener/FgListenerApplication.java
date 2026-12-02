@@ -1,6 +1,7 @@
 package io.github.rmcdouga.fgmcpserver.fg_listener;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.nio.file.Path;
 import java.util.Map;
@@ -13,6 +14,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.Resource;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.client.RestClient;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
@@ -22,8 +25,11 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessChatPlanner;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
+import org.springaicommunity.acp.harness.client.AcpHarnessClient;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootApplication
@@ -51,10 +57,22 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ListenerState listenerState,
+	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ChatPlanner chatPlanner, ListenerState listenerState,
 			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig) {
-		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), listenerState,
+		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), chatPlanner, listenerState,
 				listenerStateStore, runtimeConfig.campaignLock());
+	}
+
+	@Bean
+	ChatPlanner chatPlanner(AcpHarnessClient harnessClient, String plannerPromptTemplate, JsonMapper jsonMapper) {
+		return new SpringAiHarnessChatPlanner(harnessClient, plannerPromptTemplate, jsonMapper);
+	}
+
+	@Bean
+	String plannerPromptTemplate(@Value("classpath:chat/planner-prompt-template.txt") Resource resource) throws IOException {
+		try (var inputStream = resource.getInputStream()) {
+			return StreamUtils.copyToString(inputStream, StandardCharsets.UTF_8);
+		}
 	}
 
 	@Bean
