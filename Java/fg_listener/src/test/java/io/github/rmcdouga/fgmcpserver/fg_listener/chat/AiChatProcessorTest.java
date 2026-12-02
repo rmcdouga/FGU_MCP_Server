@@ -15,6 +15,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch.QueryEntry;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 
 class AiChatProcessorTest {
@@ -125,7 +126,7 @@ class AiChatProcessorTest {
 
 	private static final class NoOpPlanner implements ChatPlanner {
 		@Override
-		public PlanningResponse plan(QueryBatch.QueryEntry queryEntry) {
+		public PlanningResponse plan(QueryEntry queryEntry) {
 			return new PlanningResponse("ok", true, false, "[]", null);
 		}
 	}
