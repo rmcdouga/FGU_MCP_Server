@@ -14,6 +14,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionIdentity;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner.PlanningQuery;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
 
 /**
@@ -31,6 +32,7 @@ public class AiChatProcessor {
 	private final ListenerStateStore listenerStateStore;
 	private final CampaignLock campaignLock;
 	private ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
+	// These are temporarily here until we can refactor the ChatPlanner to not require them.
 	
 	// State
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
@@ -111,14 +113,23 @@ public class AiChatProcessor {
 	
 	private void run(QueryBatch queryBatch) {
 		for (var query : queryBatch.queries()) {
-			var plan = chatPlanner.plan(query);
+
+			var plan = chatPlanner.plan(query.request().queryId().sessionId(), query.instructions(), new PlanningQuery(
+					query.request().queryId().asString(),
+					query.request().question(),
+					query.request().sender(),
+					query.request().requesterRole(),
+					query.request().replyVisibility(),
+					query.request().character(),
+					query.request().campaign(),
+					query.request().ruleset()));
 			log.info("Planned query {} with hostOnly={} spoilerFree={}",
 					query.request().queryId().asString(), plan.hostOnly(), plan.spoilerFree());
 		}
 		listenerState = listenerState.withCursor(CursorLocation.fromInteger(queryBatch.cursor()));
 		listenerStateStore.save(listenerState);
 	}
-	
+
 	/**
 	 * Processes an individual chat message.
 	 * It uses a single thread to process the message.
