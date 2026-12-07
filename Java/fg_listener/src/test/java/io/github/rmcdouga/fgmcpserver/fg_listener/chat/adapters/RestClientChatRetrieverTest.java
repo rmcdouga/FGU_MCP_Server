@@ -41,7 +41,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.Query
 @SpringBootTest(webEnvironment = WebEnvironment.NONE, 
 				classes = FgListenerApplication.class,
 				// Wiremock produces a lot of output, the following entries reduce that output.  They can be removed for debugging.
-				properties = {"logging.level.org.wiremock.spring=WARN", 
+				properties = {"org.wiremock.spring=WARN", 
 							  "logging.level.WireMock.wiremock=WARN",
 							  "fglistener.runtime.state.path=restclientretrievertest.listener.state.json",	// So this test doesn't interfere with the main app's listener.state.json
 							 }
@@ -73,20 +73,22 @@ class RestClientChatRetrieverTest {
 	
 	private static final String SERVER_STATUS_RESPONSE_SUCCESS = """
 			{
-			  "version" : "0.5.2",
-			  "protocol" : 2,
-			  "server_epoch" : "05d33dc6d778bf31d224df64",
-			  "connected" : true,
-			  "session" : "1794511555-305799",
-			  "last_seen_seconds" : 2.05,
-			  "context" : {
-			    "ruleset" : "5E",
-			    "host" : true,
-			    "version" : "0.4.4",
-			    "campaign" : "SimpleTestCampaign"
-			  },
-			  "pending_commands" : 0,
-			  "event_cursor" : 1
+			    "version": "0.5.20",
+			    "protocol": 2,
+			    "server_epoch": "2bec0e55b4b71283bb51d3e5",
+			    "connected": true,
+			    "session": "1796672651-824368",
+			    "last_seen_seconds": 0.22,
+			    "context": {
+			        "ruleset": "5E",
+			        "host": true,
+			        "version": "0.4.10",
+			        "campaign": "SimpleTestCampaign"
+			    },
+			    "pending_commands": 0,
+			    "event_cursor": 41,
+			    "queue_pending": 0,
+			    "query_start_cursor": 41
 			}
 			""";
 	
@@ -255,18 +257,18 @@ class RestClientChatRetrieverTest {
 
 		// Assert
 		assertAll(
-				() -> assertEquals("0.5.2", status.version()),
+				() -> assertEquals("0.5.20", status.version()),
 				() -> assertEquals(2, status.protocol()),
-				() -> assertEquals("05d33dc6d778bf31d224df64", status.serverEpoch()),
+				() -> assertEquals("2bec0e55b4b71283bb51d3e5", status.serverEpoch()),
 				() -> assertTrue(status.connected()),
-				() -> assertEquals(SessionId.fromString("1794511555-305799"), status.session()),
-				() -> assertEquals(2.05, status.lastSeenSeconds()),
+				() -> assertEquals(SessionId.fromString("1796672651-824368"), status.session()),
+				() -> assertEquals(0.22, status.lastSeenSeconds()),
 				() -> assertEquals("5E", status.context().ruleset()),
 				() -> assertTrue(status.context().host()),
-				() -> assertEquals("0.4.4", status.context().version()),
+				() -> assertEquals("0.4.10", status.context().version()),
 				() -> assertEquals("SimpleTestCampaign", status.context().campaign()),
 				() -> assertEquals(0, status.pendingCommands()),
-				() -> assertEquals(1, status.eventCursor())
+				() -> assertEquals(41, status.eventCursor())
 				);
 
 		verify(getRequestedFor(urlEqualTo("/api/status"))
