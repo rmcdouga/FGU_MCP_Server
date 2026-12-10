@@ -1,0 +1,28 @@
+{
+    "type": "object",
+    "properties": {
+        "text": {
+            "type": "string"
+        },
+        "spoiler_free": {
+            "type": "boolean"
+        },
+        "host_only": {
+            "type": "boolean"
+        },
+        "changes_json": {
+            "type": "string"
+        },
+        "notes_json": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "text",
+        "spoiler_free",
+        "host_only",
+        "changes_json",
+        "notes_json"
+    ],
+    "additionalProperties": false
+}

@@ -8,16 +8,22 @@ import java.util.Optional;
 import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 
+@ExtendWith(MockitoExtension.class)
 class AiChatProcessorTest {
+	
+	@Mock AiModel mockAiModel;
+	
 	@Test
 	void givenCampaignLockMismatch_whenRunOnce_thenPollIsSkipped() {
 		var retriever = new FakeRetriever(
@@ -27,7 +33,7 @@ class AiChatProcessorTest {
 				Optional.empty());
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			var processor = new AiChatProcessor(retriever, executor, new NoOpPlanner(),
+			var processor = new AiChatProcessor(retriever, executor, mockAiModel,
 					ListenerState.empty(), stateStore, CampaignLock.lockedTo("Campaign B"));
 
 			processor.runOnce();
@@ -46,7 +52,7 @@ class AiChatProcessorTest {
 				Optional.of(new ChatRetriever.QueryBatch(List.of(), 10, false, "epoch-b", SessionId.fromString("session-b"))));
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			var processor = new AiChatProcessor(retriever, executor, new NoOpPlanner(),
+			var processor = new AiChatProcessor(retriever, executor, mockAiModel,
 					ListenerState.empty(), stateStore, new CampaignLock());
 
 			processor.runOnce();
@@ -72,7 +78,7 @@ class AiChatProcessorTest {
 						8, false, "epoch-a", SessionId.fromString("session-a"))));
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-			var processor = new AiChatProcessor(retriever, executor, new NoOpPlanner(),
+			var processor = new AiChatProcessor(retriever, executor, mockAiModel,
 					ListenerState.empty(), stateStore, new CampaignLock());
 
 			processor.runOnce();
@@ -120,13 +126,6 @@ class AiChatProcessorTest {
 		@Override
 		public Optional<CommandResponse> bridgeCommand(BridgeCommand bridgeCommand) {
 			return Optional.empty();
-		}
-	}
-
-	private static final class NoOpPlanner implements ChatPlanner {
-		@Override
-		public PlanningResponse plan(SessionId sessionId, String instructions, PlanningQuery planningQuery) {
-			return new PlanningResponse("ok", true, false, "[]", null);
 		}
 	}
 }

@@ -29,7 +29,7 @@
 	<properties>
 		<java.version>27</java.version>
 		<spring-ai.version>2.1.0</spring-ai.version>
-		<spring-ai-acp-spring-ai-acp-harness.version>0.8.1</spring-ai-acp-spring-ai-acp-harness.version>
+		<spring-ai-acp-spring-ai-acp-harness.version>0.9.0</spring-ai-acp-spring-ai-acp-harness.version>
 		<wiremock.version>4.0.0-beta.44</wiremock.version>
 		<wiremock-spring-boot.version>4.2.1</wiremock-spring-boot.version>
 	</properties>
@@ -51,6 +51,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-restclient-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springaicommunity</groupId>
+			<artifactId>spring-ai-acp-harness-client-test</artifactId>
+			<version>${spring-ai-acp-spring-ai-acp-harness.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.assertj</groupId>

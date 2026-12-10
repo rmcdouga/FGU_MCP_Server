@@ -11,10 +11,8 @@ import org.slf4j.LoggerFactory;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionIdentity;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner.PlanningQuery;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
 
 /**
@@ -28,7 +26,7 @@ public class AiChatProcessor {
 	
 	private final ChatRetriever chatRetriever;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
-	private final ChatPlanner chatPlanner;
+	private final AiModel aiModel;
 	private final ListenerStateStore listenerStateStore;
 	private final CampaignLock campaignLock;
 	private ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
@@ -38,11 +36,11 @@ public class AiChatProcessor {
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
 	
-	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, ChatPlanner chatPlanner,
+	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, AiModel aiModel,
 			ListenerState listenerState, ListenerStateStore listenerStateStore, CampaignLock campaignLock) {
 		this.chatRetriever = chatRetriever;
 		this.executorService = executorService;
-		this.chatPlanner = chatPlanner;
+		this.aiModel = aiModel;
 		this.listenerState = listenerState;
 		this.listenerStateStore = listenerStateStore;
 		this.campaignLock = campaignLock;
@@ -114,17 +112,18 @@ public class AiChatProcessor {
 	private void run(QueryBatch queryBatch) {
 		for (var query : queryBatch.queries()) {
 
-			var plan = chatPlanner.plan(query.request().queryId().sessionId(), query.instructions(), new PlanningQuery(
-					query.request().queryId().asString(),
-					query.request().question(),
-					query.request().sender(),
-					query.request().requesterRole(),
-					query.request().replyVisibility(),
-					query.request().character(),
-					query.request().campaign(),
-					query.request().ruleset()));
-			log.info("Planned query {} with hostOnly={} spoilerFree={}",
-					query.request().queryId().asString(), plan.hostOnly(), plan.spoilerFree());
+			// TODO: Replace this section with call that transforms the query into a prompt and sends it to the AiModel for processing.
+//			var plan = chatPlanner.plan(query.request().queryId().sessionId(), query.instructions(), new PlanningQuery(
+//					query.request().queryId().asString(),
+//					query.request().question(),
+//					query.request().sender(),
+//					query.request().requesterRole(),
+//					query.request().replyVisibility(),
+//					query.request().character(),
+//					query.request().campaign(),
+//					query.request().ruleset()));
+//			log.info("Planned query {} with hostOnly={} spoilerFree={}",
+//					query.request().queryId().asString(), plan.hostOnly(), plan.spoilerFree());
 		}
 		listenerState = listenerState.withCursor(CursorLocation.fromInteger(queryBatch.cursor()));
 		listenerStateStore.save(listenerState);

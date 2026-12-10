@@ -20,13 +20,14 @@ import org.springframework.web.client.RestClient;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessChatPlanner;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatPlanner;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessAiHarness;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarness;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import org.springaicommunity.acp.harness.client.AcpHarnessClient;
@@ -57,15 +58,20 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, ChatPlanner chatPlanner, ListenerState listenerState,
+	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, AiModel aiModel, ListenerState listenerState,
 			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig) {
-		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), chatPlanner, listenerState,
+		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), aiModel, listenerState,
 				listenerStateStore, runtimeConfig.campaignLock());
 	}
 
 	@Bean
-	ChatPlanner chatPlanner(AcpHarnessClient harnessClient, String plannerPromptTemplate, JsonMapper jsonMapper) {
-		return new SpringAiHarnessChatPlanner(harnessClient, plannerPromptTemplate, jsonMapper);
+	AiHarness aiHarness(AcpHarnessClient harnessClient) {
+		return new SpringAiHarnessAiHarness(harnessClient);
+	}
+
+	@Bean
+	AiModel aiModel(AiHarness aiHarness, JsonMapper jsonMapper) {
+		return new AiModel(jsonMapper, aiHarness);
 	}
 
 	@Bean
