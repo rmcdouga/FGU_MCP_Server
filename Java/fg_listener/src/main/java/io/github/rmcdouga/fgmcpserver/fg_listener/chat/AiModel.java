@@ -7,98 +7,109 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ChatPromptPayload.PrefetchedRag;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarness;
 import tools.jackson.databind.json.JsonMapper;
 
 public class AiModel {
-	
-	
 	private final JsonMapper jsonMapper;
+	private final AiHarness aiHarness;
 
 	public AiModel(JsonMapper jsonMapper, AiHarness aiHarness) {
 		this.jsonMapper = jsonMapper;
+		this.aiHarness = aiHarness;
+	}
+
+	public PromptBuilder promptBuilder() {
+		return new PromptBuilder();
 	}
 	
-	/** Top-level prompt envelope. */
-	public record AiPrompt(
-			String instructions,
-			List<Message> messages,
-			List<ReadTool> readTools,
-			Map<String, Object> finalAnswerSchema) {
+	/**
+	 * Fluent builder for {@link AiPrompt}. Required fields are
+	 * {@code instructions}, {@code messages} and {@code readTools};
+	 * {@code finalAnswerSchema} defaults to
+	 * {@link SchemaBuilder#aiResponseSchema()} when not set.
+	 */
+	public final class PromptBuilder {
 
-		/** Convenience factory for the standard message list. */
-		public static AiPrompt of(String instructions, Message system, Message user, List<ReadTool> readTools) {
-			return new AiPrompt(instructions, List.of(system, user), readTools, SchemaBuilder.finalAnswerSchema());
+		private String instructions;
+		private List<Message> messages;
+		private List<ReadTool> readTools;
+		private Map<String, Object> finalAnswerSchema;
+
+		private PromptBuilder() {}
+
+		public PromptBuilder instructions(String instructions) {
+			this.instructions = instructions;
+			return this;
 		}
 
-		/** Returns a new builder for an {@link AiPrompt}. */
-		public static Builder builder() {
-			return new Builder();
+		public MessagesBuilder messages() {
+			return new MessagesBuilder();
 		}
 
-		/** Returns a builder pre-populated with this payload's values. */
-		public Builder toBuilder() {
-			return new Builder()
-					.instructions(instructions)
-					.messages(messages)
-					.readTools(readTools)
-					.finalAnswerSchema(finalAnswerSchema);
+		public PromptBuilder readTools(List<ReadTool> readTools) {
+			this.readTools = readTools;
+			return this;
 		}
 
+		public PromptBuilder finalAnswerSchema(Map<String, Object> finalAnswerSchema) {
+			this.finalAnswerSchema = finalAnswerSchema;
+			return this;
+		}
+
+		public AiResponse sendPrompt(SessionId sessionId) {
+			String promptJson = buildAsJsonString();
+			String responseJson = aiHarness.sendPrompt(sessionId, promptJson);
+			// Remove any Markdown code fences from the response, if present
+			String cleaned = responseJson.strip().replaceAll("^```[a-zA-Z]*\\s*\\n?", "").replaceAll("\\n?```\\s*$", "").trim();
+			if (!cleaned.startsWith("{")) {
+				throw new IllegalArgumentException("Planner response is not valid JSON:\n" + cleaned);
+			}
+			return jsonMapper.readValue(cleaned, AiResponse.class);
+		}
+		
 		/**
-		 * Fluent builder for {@link AiPrompt}. Required fields are
-		 * {@code instructions}, {@code messages} and {@code readTools};
-		 * {@code finalAnswerSchema} defaults to
-		 * {@link SchemaBuilder#finalAnswerSchema()} when not set.
+		 * Builds the {@link AiPrompt}.
+		 *
+		 * @throws IllegalStateException if a required field is missing
 		 */
-		public static final class Builder {
+		private String buildAsJsonString() {
+			if (instructions == null || instructions.isBlank()) {
+				throw new IllegalStateException("AcpPayload builder requires a non-blank instructions");
+			}
+			Objects.requireNonNull(messages, "messages cannot be null");
+			Objects.requireNonNull(readTools, "readTools cannot be null");
+			if (messages.isEmpty()) {
+				throw new IllegalStateException("AcpPayload builder requires at least one message");
+			}
+			Map<String, Object> schema = finalAnswerSchema != null ? finalAnswerSchema
+					: AiResponse.aiResponseSchema();
+			return jsonMapper.writeValueAsString(new AiPrompt(instructions, List.copyOf(messages), List.copyOf(readTools), schema));
+		}
 
-			private String instructions;
-			private List<Message> messages;
-			private List<ReadTool> readTools;
-			private Map<String, Object> finalAnswerSchema;
+		public class MessagesBuilder {
+			private final List<Message> messages = new java.util.ArrayList<>();
 
-			private Builder() {}
-
-			public Builder instructions(String instructions) {
-				this.instructions = instructions;
+			public MessagesBuilder system(String content) {
+				messages.add(Message.system(content));
 				return this;
 			}
 
-			public Builder messages(List<Message> messages) {
-				this.messages = messages;
+			public MessagesBuilder user(String content) {
+				messages.add(Message.user(content));
 				return this;
 			}
 
-			public Builder readTools(List<ReadTool> readTools) {
-				this.readTools = readTools;
+			public MessagesBuilder user(FgChatPrompt content) {
+				messages.add(Message.user(jsonMapper.writeValueAsString(content)));
 				return this;
 			}
 
-			public Builder finalAnswerSchema(Map<String, Object> finalAnswerSchema) {
-				this.finalAnswerSchema = finalAnswerSchema;
-				return this;
-			}
-
-			/**
-			 * Builds the {@link AiPrompt}.
-			 *
-			 * @throws IllegalStateException if a required field is missing
-			 */
-			public AiPrompt build() {
-				if (instructions == null || instructions.isBlank()) {
-					throw new IllegalStateException("AcpPayload builder requires a non-blank instructions");
-				}
-				Objects.requireNonNull(messages, "messages cannot be null");
-				Objects.requireNonNull(readTools, "readTools cannot be null");
-				if (messages.isEmpty()) {
-					throw new IllegalStateException("AcpPayload builder requires at least one message");
-				}
-				Map<String, Object> schema = finalAnswerSchema != null ? finalAnswerSchema
-						: SchemaBuilder.finalAnswerSchema();
-				return new AiPrompt(instructions, List.copyOf(messages), List.copyOf(readTools), schema);
+			public PromptBuilder build() {
+				PromptBuilder.this.messages = List.copyOf(messages);
+				return PromptBuilder.this;
 			}
 		}
 		
@@ -125,14 +136,62 @@ public class AiModel {
 			public record FunctionSpec(String name, String description, Map<String, Object> parameters) {}
 		}
 
+		/** Top-level prompt envelope. */
+		public record AiPrompt(
+				String instructions,
+				List<Message> messages,
+				List<ReadTool> readTools,
+				Map<String, Object> finalAnswerSchema) {
+		}
 	}
 
-	/** Builds the fixed final-answer JSON Schema produced by listener.py SCHEMA. */
-	private static final class SchemaBuilder {
+	record AiResponse(
+			String text,
+			boolean spoilerFree,
+			boolean hostOnly,
+			String changesJson,
+			@Nullable String notesJson
+	) {
+		/**
+		 * Helper for building a {@code parameters} object such as
+		 * {@code fg_schema_readArguments}.
+		 */
+		private static Map<String, Object> objectParameters(String title, Map<String, Object> properties) {
+			Map<String, Object> parameters = new LinkedHashMap<>();
+			parameters.put("type", "object");
+			parameters.put("title", title);
+			parameters.put("properties", properties);
+			return parameters;
+		}
 
-		private SchemaBuilder() {}
+		/**
+		 * A single JSON-schema property entry, e.g.
+		 * {@code {"type":"string","title":"Record Type","default":""}}.
+		 */
+		private record Property(String type, String title, Object defaultValue) {
 
-		public static Map<String, Object> finalAnswerSchema() {
+			private Map<String, Object> toMap() {
+				Map<String, Object> map = new LinkedHashMap<>();
+				map.put("type", type);
+				map.put("title", title);
+				map.put("default", defaultValue);
+				return map;
+			}
+
+			private static Property string(String title, String defaultValue) {
+				return new Property("string", title, defaultValue);
+			}
+
+			private static Property integer(String title, long defaultValue) {
+				return new Property("integer", title, defaultValue);
+			}
+
+			private static Property bool(String title, boolean defaultValue) {
+				return new Property("boolean", title, defaultValue);
+			}
+		}
+
+		public static Map<String, Object> aiResponseSchema() {
 			Map<String, Object> stringSchema = Map.of("type", "string");
 			Map<String, Object> boolSchema = Map.of("type", "boolean");
 			Map<String, Object> properties = new LinkedHashMap<>();
@@ -148,15 +207,6 @@ public class AiModel {
 			schema.put("additionalProperties", false);
 			return schema;
 		}
-	}
-
-	record AiResponse(
-			String text,
-			boolean spoilerFree,
-			boolean hostOnly,
-			String changesJson,
-			@Nullable String notesJson
-	) {
 	}
 
 	/**
@@ -175,6 +225,22 @@ public class AiModel {
 			String campaign,
 			String ruleset,
 			PrefetchedRag prefetchedRag) {
+
+		/**
+		 * The {@code _prefetched_rag} block produced by the server's RAG prefetch.
+		 */
+		public record PrefetchedRag(
+				String campaignId,
+				String visibility,
+				List<Match> matches,
+				long returnedChars,
+				List<String> warnings,
+				String instructions,
+				boolean alreadySearched) {
+			
+			/** One retrieved RAG passage; {@code visibility} is "public" or "gm-private". */
+			public record Match(String source, String visibility, String text) {}
+		}
 
 		/** Factory for a request without prefetched RAG passages. */
 		public static FgChatPrompt withoutRag(QueryId queryId, String question, String sender,
@@ -300,10 +366,5 @@ public class AiModel {
 				}
 			}
 		}
-	}
-
-	
-	public AiResponse sendPrompt(AiPrompt prompt) {
-		return null; // TODO: Implement the method to send the prompt to the AI model and return the response
 	}
 }
