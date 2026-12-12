@@ -34,3 +34,4 @@ build/
 
 ### Application specific ###
 *.lock
+/listener.state.json
