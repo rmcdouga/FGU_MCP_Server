@@ -192,7 +192,7 @@ class RestClientChatRetrieverTest {
 	"command": {
 		"action": "chat_reply",
 		"query_id": "1794602634-294694:chat:3",
-		"text": "I’m an AI assistant for this 5E campaign. I can help explain rules, summarize information the group can see, and assist with campaign planning. I don’t have a personal character or experiences of my own.",
+		"text": "This is the resulting text from the AI assistant.",
 		"spoiler_free": true,
 		"host_only": false,
 		"status_error": false
@@ -483,7 +483,8 @@ class RestClientChatRetrieverTest {
 		assertThat(status).isEqualTo(expected);
 		
 		verify(postRequestedFor(urlEqualTo("/api/command"))
-				.withHeader("Authorization", WireMock.equalTo("Bearer " + token)))
+				.withHeader("Authorization", WireMock.equalTo("Bearer " + token))
+				.withRequestBody(equalToJson(COMMAND_REQUEST, true, true)))
 				;	
 	}
 }

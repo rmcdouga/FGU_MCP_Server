@@ -212,7 +212,7 @@ public interface ChatRetriever {
 	            }
 
 	            public Command build() {
-	                return new Command(action, queryId.toString(), text, spoilerFree, hostOnly, statusError);
+	                return new Command(action, queryId.asString(), text, spoilerFree, hostOnly, statusError);
 	            }
 	        }
 	    }
