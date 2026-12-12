@@ -1,6 +1,7 @@
 package io.github.rmcdouga.fgmcpserver.fg_listener.chat;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
 import java.time.Duration;
 import java.util.List;
@@ -9,9 +10,11 @@ import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
@@ -23,6 +26,9 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 class AiChatProcessorTest {
 	
 	@Mock AiModel mockAiModel;
+	@Mock(answer = Answers.RETURNS_SELF) AiModel.PromptBuilder mockPromptBuilder;
+	@Mock(answer = Answers.RETURNS_SELF) AiModel.PromptBuilder.MessagesBuilder mockMessagesBuilder;
+	@Mock AiResponse mockAiResponse;
 	
 	@Test
 	void givenCampaignLockMismatch_whenRunOnce_thenPollIsSkipped() {
@@ -65,17 +71,28 @@ class AiChatProcessorTest {
 
 	@Test
 	void givenMatchingSession_whenRunOnce_thenCursorAdvancesToBatchCursor() {
+		when(mockAiModel.promptBuilder()).thenReturn(mockPromptBuilder);
+		when(mockPromptBuilder.messages()).thenReturn(mockMessagesBuilder);
+		when(mockMessagesBuilder.build()).thenReturn(mockPromptBuilder);
+		when(mockPromptBuilder.sendPrompt(any())).thenReturn(mockAiResponse);
+//		when(mockAiResponse.responseText()).thenReturn("AI response text");
+		
 		var retriever = new FakeRetriever(
+				// Fake call to bridgeStatus() to return a BridgeStatus
 				Optional.of(new ChatRetriever.BridgeStatus(
 						"0.5.2", 2, "epoch-a", true, SessionId.fromString("session-a"), 1.0,
 						new ChatRetriever.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 1, 2)),
+				// Fake call to pollForChatEvents() to return a QueryBatch with a single query
 				Optional.of(new ChatRetriever.QueryBatch(
 						List.of(new ChatRetriever.QueryBatch.QueryEntry(
 								"instructions",
 								new ChatRetriever.QueryBatch.ChatRequest(QueryId.fromString("session-a:chat:3"),
 										"Q", "GM", "gm", "public_spoiler_free", "", "Campaign A", "5E"),
 								"wrapped", 3)),
-						8, false, "epoch-a", SessionId.fromString("session-a"))));
+						8, false, "epoch-a", SessionId.fromString("session-a"))),
+				// Fake call to bridgeCommand() to return a CommandResponse
+				Optional.of(new ChatRetriever.CommandResponse(true, new ChatRetriever.CommandResponse.Data(true)))
+				);
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			var processor = new AiChatProcessor(retriever, executor, mockAiModel,
@@ -105,11 +122,19 @@ class AiChatProcessorTest {
 	private static final class FakeRetriever implements ChatRetriever {
 		private final Optional<BridgeStatus> status;
 		private final Optional<QueryBatch> queryBatch;
-		private boolean pollCalled;
+		private final Optional<CommandResponse> commandResponse;
+		private boolean pollCalled = false;
+		private boolean bridgeCommandCalled = false;
+		
 
 		private FakeRetriever(Optional<BridgeStatus> status, Optional<QueryBatch> queryBatch) {
+			this(status, queryBatch, Optional.empty());
+		}
+
+		private FakeRetriever(Optional<BridgeStatus> status, Optional<QueryBatch> queryBatch, Optional<CommandResponse> commandResponse) {
 			this.status = status;
 			this.queryBatch = queryBatch;
+			this.commandResponse = commandResponse;
 		}
 
 		@Override
@@ -125,7 +150,8 @@ class AiChatProcessorTest {
 
 		@Override
 		public Optional<CommandResponse> bridgeCommand(BridgeCommand bridgeCommand) {
-			return Optional.empty();
+			bridgeCommandCalled = true;
+			return commandResponse;
 		}
 	}
 }

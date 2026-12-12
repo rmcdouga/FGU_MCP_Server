@@ -229,7 +229,6 @@ public interface ChatRetriever {
 	    }
 
 	    public record Data(
-	            String visibility,
 	            Boolean delivered,
 	            Boolean duplicate
 	    ) {
@@ -238,8 +237,8 @@ public interface ChatRetriever {
 	            duplicate = duplicate != null ? duplicate : false;
 	        }
 
-	        public Data(String visibility, Boolean delivered) {
-	            this(visibility, delivered, false);
+	        public Data(Boolean delivered) {
+	            this(delivered, false);
 	        }
 	    }
 	}

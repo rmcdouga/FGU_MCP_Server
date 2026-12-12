@@ -13,11 +13,11 @@ class ChatRetrieverTest {
 	@Test
 	void testCommandResponseIsConfirmedWhenDeliveredOrDuplicate() {
 		assertTrue(new ChatRetriever.CommandResponse(true,
-				new ChatRetriever.CommandResponse.Data("public", true, false)).isConfirmed());
+				new ChatRetriever.CommandResponse.Data(true, false)).isConfirmed());
 		assertTrue(new ChatRetriever.CommandResponse(true,
-				new ChatRetriever.CommandResponse.Data("public", false, true)).isConfirmed());
+				new ChatRetriever.CommandResponse.Data(false, true)).isConfirmed());
 		assertFalse(new ChatRetriever.CommandResponse(false,
-				new ChatRetriever.CommandResponse.Data("public", false, false)).isConfirmed());
+				new ChatRetriever.CommandResponse.Data(false, false)).isConfirmed());
 	}
 
 	@Test

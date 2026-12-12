@@ -458,7 +458,7 @@ class RestClientChatRetrieverTest {
 	@Test
 	void testBridgeCommand_Success() {
 		// Arrange
-		CommandResponse expected = new CommandResponse(true, new CommandResponse.Data("public", true));
+		CommandResponse expected = new CommandResponse(true, new CommandResponse.Data(true));
 		stubFor(WireMock.post(WireMock.urlEqualTo("/api/command"))
 				.willReturn(WireMock.aResponse()
 						.withHeader("Content-Type", "application/json")

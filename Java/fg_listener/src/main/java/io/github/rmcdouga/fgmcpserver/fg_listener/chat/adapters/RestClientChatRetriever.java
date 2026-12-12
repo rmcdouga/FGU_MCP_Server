@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -25,6 +27,7 @@ public class RestClientChatRetriever implements ChatRetriever {
 	public RestClientChatRetriever(RestClient.Builder restClientBuilder, String baseUrl, String token) {
 		this(restClientBuilder.baseUrl(baseUrl)
 				   			  .defaultHeader("Authorization", "Bearer " + token)
+				   			  .requestFactory(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory())) // bridge HTTP server requires content-length header, so we need to buffer the request body to calculate it.
 							  .build());
 	}
 
@@ -73,6 +76,7 @@ public class RestClientChatRetriever implements ChatRetriever {
 	@Override
 	public Optional<CommandResponse> bridgeCommand(BridgeCommand bridgeCommand) {
 		try {
+			log.trace("Sending BridgeCommand:\n{}", bridgeCommand);
 			var result = restClient.post()
 					   			   .uri(ub->ub.path(BRIDGE_COMMAND_PATH)
 					   					   	  .build())
@@ -80,7 +84,7 @@ public class RestClientChatRetriever implements ChatRetriever {
 					   			   .retrieve()
 					   			   .body(CommandResponse.class);
 			
-			log.info("Sent command, result: \n{}", result);
+			log.info("Sent BridgeCommand, result: \n{}", result);
 			return Optional.of(result);
 		} catch (RestClientException e) {
 			log.error("Failed to send command: " + e.getMessage(), e);
