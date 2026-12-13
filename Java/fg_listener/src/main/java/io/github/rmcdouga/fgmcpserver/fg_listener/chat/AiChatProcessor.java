@@ -10,8 +10,8 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel.AiResponse;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel.FgChatPrompt;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.FgChatPrompt;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
@@ -37,7 +37,7 @@ public class AiChatProcessor {
 	
 	private final ChatRetriever chatRetriever;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
-	private final AiModel aiModel;
+	private final AiHarness aiModel;
 	private final ListenerStateStore listenerStateStore;
 	private final CampaignLock campaignLock;
 	private ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
@@ -47,7 +47,7 @@ public class AiChatProcessor {
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
 	
-	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, AiModel aiModel,
+	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, AiHarness aiModel,
 			ListenerState listenerState, ListenerStateStore listenerStateStore, CampaignLock campaignLock) {
 		this.chatRetriever = chatRetriever;
 		this.executorService = executorService;

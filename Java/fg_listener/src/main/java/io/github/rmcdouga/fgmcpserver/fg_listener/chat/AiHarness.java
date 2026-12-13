@@ -12,11 +12,11 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import tools.jackson.databind.json.JsonMapper;
 
-public class AiModel {
+public class AiHarness {
 	private final JsonMapper jsonMapper;
 	private final AiHarnessConnection aiHarness;
 
-	public AiModel(JsonMapper jsonMapper, AiHarnessConnection aiHarness) {
+	public AiHarness(JsonMapper jsonMapper, AiHarnessConnection aiHarness) {
 		this.jsonMapper = jsonMapper;
 		this.aiHarness = aiHarness;
 	}

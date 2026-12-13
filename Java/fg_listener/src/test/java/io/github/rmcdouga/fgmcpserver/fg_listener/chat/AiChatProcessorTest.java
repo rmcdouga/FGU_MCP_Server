@@ -14,7 +14,7 @@ import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel.AiResponse;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
@@ -25,9 +25,9 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 @ExtendWith(MockitoExtension.class)
 class AiChatProcessorTest {
 	
-	@Mock AiModel mockAiModel;
-	@Mock(answer = Answers.RETURNS_SELF) AiModel.PromptBuilder mockPromptBuilder;
-	@Mock(answer = Answers.RETURNS_SELF) AiModel.PromptBuilder.MessagesBuilder mockMessagesBuilder;
+	@Mock AiHarness mockAiModel;
+	@Mock(answer = Answers.RETURNS_SELF) AiHarness.PromptBuilder mockPromptBuilder;
+	@Mock(answer = Answers.RETURNS_SELF) AiHarness.PromptBuilder.MessagesBuilder mockMessagesBuilder;
 	@Mock AiResponse mockAiResponse;
 	
 	@Test

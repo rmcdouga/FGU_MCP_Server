@@ -20,7 +20,7 @@ import org.springframework.web.client.RestClient;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
@@ -58,7 +58,7 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, AiModel aiModel, ListenerState listenerState,
+	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, AiHarness aiModel, ListenerState listenerState,
 			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig) {
 		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), aiModel, listenerState,
 				listenerStateStore, runtimeConfig.campaignLock());
@@ -70,8 +70,8 @@ public class FgListenerApplication {
 	}
 
 	@Bean
-	AiModel aiModel(AiHarnessConnection aiHarness, JsonMapper jsonMapper) {
-		return new AiModel(jsonMapper, aiHarness);
+	AiHarness aiModel(AiHarnessConnection aiHarness, JsonMapper jsonMapper) {
+		return new AiHarness(jsonMapper, aiHarness);
 	}
 
 	@Bean
