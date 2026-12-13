@@ -31,11 +31,11 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.FgListenerApplication;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.BridgeCommand;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.BridgeCommand.Command;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.CommandResponse;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.BridgeCommand;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.BridgeCommand.Command;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.CommandResponse;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch;
 
 @WireMockTest()
 @SpringBootTest(webEnvironment = WebEnvironment.NONE, 
@@ -52,7 +52,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.Query
 		)
 	)
 @ActiveProfiles({ "disable-main-app-runner"})
-class RestClientChatRetrieverTest {
+class SpringRestClientBridgeConnectionTest {
 	private static final String ACTUAL_SERVER_URL = "http://127.0.0.1:18765/";
 
 	private static final boolean WIREMOCK_RECORDING = false;
@@ -212,15 +212,15 @@ class RestClientChatRetrieverTest {
 			}
 			""";
 
-	private final ChatRetriever underTest;
+	private final BridgeConnection underTest;
 	private final String token;
 
-	public RestClientChatRetrieverTest(@Autowired RestClient.Builder restClientBuilder, 
+	public SpringRestClientBridgeConnectionTest(@Autowired RestClient.Builder restClientBuilder, 
 									   @Value("${wiremock.server.baseUrl}") String wireMockUrl,
 									   @Autowired ConfigJson configJson
 									   ) {
 		this.token = configJson.token();
-		this.underTest = new RestClientChatRetriever(restClientBuilder, /* ACTUAL_SERVER_URL */ wireMockUrl, configJson.token());
+		this.underTest = new SpringRestClientBridgeConnection(restClientBuilder, /* ACTUAL_SERVER_URL */ wireMockUrl, configJson.token());
 		super();
 	}
 

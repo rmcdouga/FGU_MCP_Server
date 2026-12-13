@@ -19,7 +19,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,9 +33,9 @@ class AiChatProcessorTest {
 	@Test
 	void givenCampaignLockMismatch_whenRunOnce_thenPollIsSkipped() {
 		var retriever = new FakeRetriever(
-				Optional.of(new ChatRetriever.BridgeStatus(
+				Optional.of(new BridgeConnection.BridgeStatus(
 						"0.5.2", 2, "epoch-a", true, SessionId.fromString("session-a"), 1.0,
-						new ChatRetriever.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 0, 0)),
+						new BridgeConnection.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 0, 0)),
 				Optional.empty());
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -52,10 +52,10 @@ class AiChatProcessorTest {
 	@Test
 	void givenSessionMismatchInQueryBatch_whenRunOnce_thenStateResetsToInitialCursor() {
 		var retriever = new FakeRetriever(
-				Optional.of(new ChatRetriever.BridgeStatus(
+				Optional.of(new BridgeConnection.BridgeStatus(
 						"0.5.2", 2, "epoch-a", true, SessionId.fromString("session-a"), 1.0,
-						new ChatRetriever.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 1, 5)),
-				Optional.of(new ChatRetriever.QueryBatch(List.of(), 10, false, "epoch-b", SessionId.fromString("session-b"))));
+						new BridgeConnection.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 1, 5)),
+				Optional.of(new BridgeConnection.QueryBatch(List.of(), 10, false, "epoch-b", SessionId.fromString("session-b"))));
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			var processor = new AiChatProcessor(retriever, executor, mockAiModel,
@@ -79,19 +79,19 @@ class AiChatProcessorTest {
 		
 		var retriever = new FakeRetriever(
 				// Fake call to bridgeStatus() to return a BridgeStatus
-				Optional.of(new ChatRetriever.BridgeStatus(
+				Optional.of(new BridgeConnection.BridgeStatus(
 						"0.5.2", 2, "epoch-a", true, SessionId.fromString("session-a"), 1.0,
-						new ChatRetriever.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 1, 2)),
+						new BridgeConnection.BridgeStatus.Context("5E", true, "0.5.2", "Campaign A"), 0, 1, 2)),
 				// Fake call to pollForChatEvents() to return a QueryBatch with a single query
-				Optional.of(new ChatRetriever.QueryBatch(
-						List.of(new ChatRetriever.QueryBatch.QueryEntry(
+				Optional.of(new BridgeConnection.QueryBatch(
+						List.of(new BridgeConnection.QueryBatch.QueryEntry(
 								"instructions",
-								new ChatRetriever.QueryBatch.ChatRequest(QueryId.fromString("session-a:chat:3"),
+								new BridgeConnection.QueryBatch.ChatRequest(QueryId.fromString("session-a:chat:3"),
 										"Q", "GM", "gm", "public_spoiler_free", "", "Campaign A", "5E"),
 								"wrapped", 3)),
 						8, false, "epoch-a", SessionId.fromString("session-a"))),
 				// Fake call to bridgeCommand() to return a CommandResponse
-				Optional.of(new ChatRetriever.CommandResponse(true, new ChatRetriever.CommandResponse.Data(true)))
+				Optional.of(new BridgeConnection.CommandResponse(true, new BridgeConnection.CommandResponse.Data(true)))
 				);
 		var stateStore = new RecordingStateStore();
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -119,7 +119,7 @@ class AiChatProcessorTest {
 		}
 	}
 
-	private static final class FakeRetriever implements ChatRetriever {
+	private static final class FakeRetriever implements BridgeConnection {
 		private final Optional<BridgeStatus> status;
 		private final Optional<QueryBatch> queryBatch;
 		private final Optional<CommandResponse> commandResponse;

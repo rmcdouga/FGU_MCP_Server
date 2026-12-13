@@ -10,7 +10,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 
-public interface ChatRetriever {
+public interface BridgeConnection {
 	public record BridgeStatus(
 	        String version,
 	        Integer protocol,

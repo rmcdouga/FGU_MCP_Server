@@ -17,14 +17,14 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionIdentity;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.BridgeCommand;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.BridgeCommand.Command;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.CommandResponse;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch.ChatRequest;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever.QueryBatch.QueryEntry;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.BridgeCommand;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.BridgeCommand.Command;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.CommandResponse;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch.ChatRequest;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch.QueryEntry;
 
 /**
  * Handles the processing of AI chat messages. 
@@ -35,7 +35,7 @@ public class AiChatProcessor {
 	private static final Logger log = LoggerFactory.getLogger(AiChatProcessor.class);
 	private final Duration WAIT_TIME = Duration.ofSeconds(10);
 	
-	private final ChatRetriever chatRetriever;	// Used for retrieving chat messages from the bridge.
+	private final BridgeConnection chatRetriever;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
 	private final AiHarness aiModel;
 	private final ListenerStateStore listenerStateStore;
@@ -47,7 +47,7 @@ public class AiChatProcessor {
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
 	
-	public AiChatProcessor(ChatRetriever chatRetriever, ExecutorService executorService, AiHarness aiModel,
+	public AiChatProcessor(BridgeConnection chatRetriever, ExecutorService executorService, AiHarness aiModel,
 			ListenerState listenerState, ListenerStateStore listenerStateStore, CampaignLock campaignLock) {
 		this.chatRetriever = chatRetriever;
 		this.executorService = executorService;

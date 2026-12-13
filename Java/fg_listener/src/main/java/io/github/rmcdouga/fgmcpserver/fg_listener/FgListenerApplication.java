@@ -25,10 +25,10 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeLock;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringRestClientBridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessConnnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import org.springaicommunity.acp.harness.client.AcpHarnessClient;
 import tools.jackson.databind.json.JsonMapper;
@@ -53,12 +53,12 @@ public class FgListenerApplication {
 	}
 	
 	@Bean
-	ChatRetriever chatRetriever(RestClient.Builder restClientBuilder, ConfigJson configJson) {
-		return new RestClientChatRetriever(restClientBuilder, "http://127.0.0.1:" + configJson.port(), configJson.token());
+	BridgeConnection chatRetriever(RestClient.Builder restClientBuilder, ConfigJson configJson) {
+		return new SpringRestClientBridgeConnection(restClientBuilder, "http://127.0.0.1:" + configJson.port(), configJson.token());
 	}
 	
 	@Bean
-	AiChatProcessor aiChatProcessor(ChatRetriever chatRetriever, AiHarness aiModel, ListenerState listenerState,
+	AiChatProcessor aiChatProcessor(BridgeConnection chatRetriever, AiHarness aiModel, ListenerState listenerState,
 			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig) {
 		return new AiChatProcessor(chatRetriever, Executors.newVirtualThreadPerTaskExecutor(), aiModel, listenerState,
 				listenerStateStore, runtimeConfig.campaignLock());
@@ -105,13 +105,13 @@ public class FgListenerApplication {
 	
 	@Profile("!disable-main-app-runner")
 	@Bean
-    ApplicationRunner callAiChatProcessor(AiChatProcessor aiChatProcessor, ChatRetriever chatRetriever,
+    ApplicationRunner callAiChatProcessor(AiChatProcessor aiChatProcessor, BridgeConnection chatRetriever,
     		ListenerRuntimeConfig runtimeConfig, tools.jackson.databind.ObjectMapper objectMapper) {
         return _ -> {
         	if (runtimeConfig.checkMode()) {
         		var bridgeStatus = chatRetriever.bridgeStatus();
         		String connectedCampaign = bridgeStatus
-        				.flatMap(status -> java.util.Optional.ofNullable(status.context()).map(ChatRetriever.BridgeStatus.Context::campaign))
+        				.flatMap(status -> java.util.Optional.ofNullable(status.context()).map(BridgeConnection.BridgeStatus.Context::campaign))
         				.orElse(null);
         		boolean connected = bridgeStatus
         				.flatMap(status -> java.util.Optional.ofNullable(status.connected()))

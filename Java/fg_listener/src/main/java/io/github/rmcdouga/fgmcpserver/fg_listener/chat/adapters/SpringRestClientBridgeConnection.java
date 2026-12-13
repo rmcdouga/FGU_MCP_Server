@@ -11,10 +11,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 
-public class RestClientChatRetriever implements ChatRetriever {
-	private static final Logger log = LoggerFactory.getLogger(RestClientChatRetriever.class);
+public class SpringRestClientBridgeConnection implements BridgeConnection {
+	private static final Logger log = LoggerFactory.getLogger(SpringRestClientBridgeConnection.class);
 	private static final String SERVER_STATUS_PATH = "/api/status";
 	private static final String CHAT_EVENTS_PATH = "/api/chat/queries";
 	private static final String BRIDGE_COMMAND_PATH = "/api/command";
@@ -24,14 +24,14 @@ public class RestClientChatRetriever implements ChatRetriever {
 	
 	private final RestClient restClient;			// RestClient for making HTTP requests to the server.  This is used to retrieve chat messages and check the server status.
 	
-	public RestClientChatRetriever(RestClient.Builder restClientBuilder, String baseUrl, String token) {
+	public SpringRestClientBridgeConnection(RestClient.Builder restClientBuilder, String baseUrl, String token) {
 		this(restClientBuilder.baseUrl(baseUrl)
 				   			  .defaultHeader("Authorization", "Bearer " + token)
 				   			  .requestFactory(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory())) // bridge HTTP server requires content-length header, so we need to buffer the request body to calculate it.
 							  .build());
 	}
 
-	private RestClientChatRetriever(RestClient restClient) {
+	private SpringRestClientBridgeConnection(RestClient restClient) {
 		this.restClient = restClient;
 		super();
 	}
