@@ -14,20 +14,20 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiModel.FgChatPrompt;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarness;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class AiModelTest {
 
-	private final AiHarness mockAiHarness;
+	private final AiHarnessConnection mockAiHarness;
 	private final JsonMapper jsonMapper = JsonMapper.builder()
 													.propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
 												    .build();;
 	private final AiModel aiModel;
 	
-	public AiModelTest(@Mock AiHarness mockAiHarness) {
+	public AiModelTest(@Mock AiHarnessConnection mockAiHarness) {
 		this.mockAiHarness = mockAiHarness;
 		this.aiModel = new AiModel(jsonMapper, mockAiHarness);
 	}

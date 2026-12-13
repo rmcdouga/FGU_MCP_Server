@@ -26,8 +26,8 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.RestClientChatRetriever;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessAiHarness;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarness;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessConnnection;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ChatRetriever;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import org.springaicommunity.acp.harness.client.AcpHarnessClient;
@@ -65,12 +65,12 @@ public class FgListenerApplication {
 	}
 
 	@Bean
-	AiHarness aiHarness(AcpHarnessClient harnessClient) {
-		return new SpringAiHarnessAiHarness(harnessClient);
+	AiHarnessConnection aiHarness(AcpHarnessClient harnessClient) {
+		return new SpringAiHarnessConnnection(harnessClient);
 	}
 
 	@Bean
-	AiModel aiModel(AiHarness aiHarness, JsonMapper jsonMapper) {
+	AiModel aiModel(AiHarnessConnection aiHarness, JsonMapper jsonMapper) {
 		return new AiModel(jsonMapper, aiHarness);
 	}
 

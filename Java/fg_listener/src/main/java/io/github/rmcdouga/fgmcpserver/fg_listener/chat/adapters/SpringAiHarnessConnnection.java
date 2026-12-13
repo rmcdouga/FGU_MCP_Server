@@ -7,13 +7,13 @@ import org.slf4j.LoggerFactory;
 import org.springaicommunity.acp.harness.client.AcpHarnessClient;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarness;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 
-public class SpringAiHarnessAiHarness implements AiHarness {
-	private static final Logger log = LoggerFactory.getLogger(SpringAiHarnessAiHarness.class);
+public class SpringAiHarnessConnnection implements AiHarnessConnection {
+	private static final Logger log = LoggerFactory.getLogger(SpringAiHarnessConnnection.class);
 	private final AcpHarnessClient harnessClient;
 
-	public SpringAiHarnessAiHarness(AcpHarnessClient harnessClient) {
+	public SpringAiHarnessConnnection(AcpHarnessClient harnessClient) {
 		this.harnessClient = harnessClient;
 		super();
 	}

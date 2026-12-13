@@ -9,14 +9,14 @@ import org.jspecify.annotations.Nullable;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarness;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import tools.jackson.databind.json.JsonMapper;
 
 public class AiModel {
 	private final JsonMapper jsonMapper;
-	private final AiHarness aiHarness;
+	private final AiHarnessConnection aiHarness;
 
-	public AiModel(JsonMapper jsonMapper, AiHarness aiHarness) {
+	public AiModel(JsonMapper jsonMapper, AiHarnessConnection aiHarness) {
 		this.jsonMapper = jsonMapper;
 		this.aiHarness = aiHarness;
 	}
