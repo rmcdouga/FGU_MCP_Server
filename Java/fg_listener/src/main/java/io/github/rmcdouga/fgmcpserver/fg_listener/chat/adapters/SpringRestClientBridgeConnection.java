@@ -10,7 +10,6 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 
 public class SpringRestClientBridgeConnection implements BridgeConnection {
@@ -37,13 +36,13 @@ public class SpringRestClientBridgeConnection implements BridgeConnection {
 	}
 	
 	@Override
-	public Optional<BridgeStatus> bridgeStatus() {
+	public Optional<String> bridgeStatus() {
 		try {
 			var status = restClient.get()
 								   .uri(ub->ub.path(SERVER_STATUS_PATH)
 										      .build())
 								   .retrieve()
-								   .body(BridgeStatus.class);
+								   .body(String.class);
 			log.info("Server status: {}", status);
 			return Optional.of(status);
 			
@@ -54,16 +53,16 @@ public class SpringRestClientBridgeConnection implements BridgeConnection {
 	}
 
 	@Override
-	public Optional<QueryBatch> pollForChatEvents(CursorLocation cursor, Duration waitTime) {
+	public Optional<String> pollForChatEvents(int cursor, Duration waitTime) {
 		try {
 			var events = restClient.get()
 					   .uri(ub->ub.path(CHAT_EVENTS_PATH)
-					   			  .queryParam("after", cursor.asInteger())
+					   			  .queryParam("after", cursor)
 					   			  .queryParam("limit", 50)
 					   			  .queryParam("wait", waitTime.toSeconds())
 					   			  .build())
 					   .retrieve()
-					   .body(QueryBatch.class);
+					   .body(String.class);
 			
 			log.info("Retrieved chat events: \n{}", events);
 			return Optional.of(events);
@@ -74,7 +73,7 @@ public class SpringRestClientBridgeConnection implements BridgeConnection {
 	}
 
 	@Override
-	public Optional<CommandResponse> bridgeCommand(BridgeCommand bridgeCommand) {
+	public Optional<String> bridgeCommand(String bridgeCommand) {
 		try {
 			log.trace("Sending BridgeCommand:\n{}", bridgeCommand);
 			var result = restClient.post()
@@ -82,7 +81,7 @@ public class SpringRestClientBridgeConnection implements BridgeConnection {
 					   					   	  .build())
 					   			   .body(bridgeCommand)
 					   			   .retrieve()
-					   			   .body(CommandResponse.class);
+					   			   .body(String.class);
 			
 			log.info("Sent BridgeCommand, result: \n{}", result);
 			return Optional.of(result);

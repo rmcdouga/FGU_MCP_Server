@@ -24,7 +24,7 @@ class AiHarnessTest {
 	private final AiHarnessConnection mockAiHarness;
 	private final JsonMapper jsonMapper = JsonMapper.builder()
 													.propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
-												    .build();;
+												    .build();
 	private final AiHarness aiModel;
 	
 	public AiHarnessTest(@Mock AiHarnessConnection mockAiHarness) {

@@ -12,19 +12,18 @@ import org.slf4j.LoggerFactory;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.FgChatPrompt;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeCommand;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServer;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.QueryBatch;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeCommand.Command;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.QueryBatch.ChatRequest;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.QueryBatch.QueryEntry;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionIdentity;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.BridgeCommand;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.BridgeCommand.Command;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.CommandResponse;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch.ChatRequest;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection.QueryBatch.QueryEntry;
 
 /**
  * Handles the processing of AI chat messages. 
@@ -35,7 +34,7 @@ public class AiChatProcessor {
 	private static final Logger log = LoggerFactory.getLogger(AiChatProcessor.class);
 	private final Duration WAIT_TIME = Duration.ofSeconds(10);
 	
-	private final BridgeConnection chatRetriever;	// Used for retrieving chat messages from the bridge.
+	private final BridgeServer bridgeServer;	// Used for retrieving chat messages from the bridge.
 	private final ExecutorService executorService;	// Used for executing chat message processing in separate threads.
 	private final AiHarness aiModel;
 	private final ListenerStateStore listenerStateStore;
@@ -47,9 +46,9 @@ public class AiChatProcessor {
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
 	
-	public AiChatProcessor(BridgeConnection chatRetriever, ExecutorService executorService, AiHarness aiModel,
+	public AiChatProcessor(BridgeServer bridgeServer, ExecutorService executorService, AiHarness aiModel,
 			ListenerState listenerState, ListenerStateStore listenerStateStore, CampaignLock campaignLock) {
-		this.chatRetriever = chatRetriever;
+		this.bridgeServer = bridgeServer;
 		this.executorService = executorService;
 		this.aiModel = aiModel;
 		this.listenerState = listenerState;
@@ -80,7 +79,7 @@ public class AiChatProcessor {
 	}
 	
 	private void pollOnce(Duration waitTime) {
-		chatRetriever.bridgeStatus().ifPresent(status -> {
+		bridgeServer.bridgeStatus().ifPresent(status -> {
 			if (!status.isBridgeUp()) {
 				return;
 			}
@@ -103,7 +102,7 @@ public class AiChatProcessor {
 				listenerStateStore.save(listenerState);
 			}
 
-			chatRetriever.pollForChatEvents(listenerState.cursor(), waitTime)
+			bridgeServer.pollForChatEvents(listenerState.cursor(), waitTime)
 					.ifPresent(queryBatch -> onQueryBatch(queryBatch, identity, connectedCampaign, status.initialCursor()));
 		});
 	}
@@ -167,7 +166,7 @@ public class AiChatProcessor {
 	}
 
 	private void returnResponse(QueryId queryId, String serverEpoch, AiResponse response) {
-		var status = chatRetriever.bridgeCommand(BridgeCommand.builder()
+		var status = bridgeServer.bridgeCommand(BridgeCommand.builder()
 															  .command(Command.builder()
 																			  .action("chat_reply")
 																			  .queryId(queryId)
