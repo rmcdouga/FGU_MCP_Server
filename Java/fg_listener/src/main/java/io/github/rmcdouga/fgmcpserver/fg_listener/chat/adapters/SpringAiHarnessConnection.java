@@ -9,11 +9,11 @@ import org.springaicommunity.acp.harness.client.AcpHarnessClient;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 
-public class SpringAiHarnessConnnection implements AiHarnessConnection {
-	private static final Logger log = LoggerFactory.getLogger(SpringAiHarnessConnnection.class);
+public class SpringAiHarnessConnection implements AiHarnessConnection {
+	private static final Logger log = LoggerFactory.getLogger(SpringAiHarnessConnection.class);
 	private final AcpHarnessClient harnessClient;
 
-	public SpringAiHarnessConnnection(AcpHarnessClient harnessClient) {
+	public SpringAiHarnessConnection(AcpHarnessClient harnessClient) {
 		this.harnessClient = harnessClient;
 		super();
 	}

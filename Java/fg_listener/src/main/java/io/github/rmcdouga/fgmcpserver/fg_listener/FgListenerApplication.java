@@ -28,7 +28,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeL
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringRestClientBridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServer;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeStatus;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessConnnection;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
@@ -73,7 +73,7 @@ public class FgListenerApplication {
 	
 	@Bean
 	AiHarnessConnection aiHarness(AcpHarnessClient harnessClient) {
-		return new SpringAiHarnessConnnection(harnessClient);
+		return new SpringAiHarnessConnection(harnessClient);
 	}
 
 	@Bean

@@ -33,7 +33,7 @@ class SpringAiHarnessConnectionIT {
 	private static final Path GM_PAYLOAD_EXAMPLE_PATH = RESOURCES_DIR.resolve("spring-ai-harness-payload-example-gm.json");
 	
 	@Test
-	void testSendPrompt(@Autowired SpringAiHarnessConnnection harnessConnnection) throws Exception {
+	void testSendPrompt(@Autowired SpringAiHarnessConnection harnessConnnection) throws Exception {
 		// Arrange
 		String payload = Files.readString(PAYLOAD_EXAMPLE_PATH);
 		// Act
@@ -45,7 +45,7 @@ class SpringAiHarnessConnectionIT {
 	}
 	
 	@Test
-	void testSendGmPrompt(@Autowired SpringAiHarnessConnnection harnessConnnection) throws Exception {
+	void testSendGmPrompt(@Autowired SpringAiHarnessConnection harnessConnnection) throws Exception {
 		// Arrange
 		String payload = Files.readString(GM_PAYLOAD_EXAMPLE_PATH);
 		// Act
