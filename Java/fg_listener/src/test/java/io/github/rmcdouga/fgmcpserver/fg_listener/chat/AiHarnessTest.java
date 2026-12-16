@@ -3,12 +3,20 @@ package io.github.rmcdouga.fgmcpserver.fg_listener.chat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
+import org.json.JSONException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.FgChatPrompt;
@@ -20,21 +28,28 @@ import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class AiHarnessTest {
+	private final static Logger log = LoggerFactory.getLogger(AiHarnessTest.class);
+	
+	private final static Path RESOURCES_DIR = Path.of("src", "test", "resources");
+	private static final Path TEST_SEND_PROMPT_EXPECTED = RESOURCES_DIR.resolve("AiHarnessTest_testSendPrompt_expected.json");
 
 	private final AiHarnessConnection mockAiHarness;
 	private final JsonMapper jsonMapper = JsonMapper.builder()
 													.propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
 												    .build();
+	private final ArgumentCaptor<String> promptCaptor;
+	
 	private final AiHarness aiModel;
 	
-	public AiHarnessTest(@Mock AiHarnessConnection mockAiHarness) {
+	public AiHarnessTest(@Mock AiHarnessConnection mockAiHarness, @Captor ArgumentCaptor<String> promptCaptor) {
+		this.promptCaptor = promptCaptor;
 		this.mockAiHarness = mockAiHarness;
 		this.aiModel = new AiHarness(jsonMapper, mockAiHarness);
 	}
 
 	@Test
-	void test() {
-		when(mockAiHarness.sendPrompt(any(SessionId.class), anyString()))
+	void testSendPrompt() throws Exception {
+		when(mockAiHarness.sendPrompt(any(SessionId.class), promptCaptor.capture()))
 			.thenReturn("{\"text\":\"Hello, world!\",\"spoiler_free\":true,\"host_only\":false,\"changes_json\":\"[]\",\"notes_json\":\"[]\"}");
 		
 		AiResponse result = sendPrompt(aiModel);
@@ -43,6 +58,18 @@ class AiHarnessTest {
 		assertThat(result.hostOnly()).isFalse();
 		assertThat(result.changesJson()).isEqualTo("[]");
 		assertThat(result.notesJson()).isEqualTo("[]");
+		
+		verify(mockAiHarness, times(1)).sendPrompt(any(SessionId.class), anyString());
+		
+		
+		String jsonPayload = promptCaptor.getValue();
+		log.debug("Captured JSON payload:\n{}", jsonPayload);
+		JSONAssert.assertEquals(Files.readString(TEST_SEND_PROMPT_EXPECTED), jsonPayload, true);
+//			        new CustomComparator(JSONCompareMode.STRICT,
+//			            // Ignore exact value of "id" as long as the key exists
+//			            new Customization("id", (o1, o2) -> true)
+//			        )
+//			    );
 	}
 
 	// TODO: Add more tests for various scenarios, including invalid JSON, missing fields, timeouts and other edge cases.
