@@ -162,7 +162,7 @@ public class BridgeServerTest {
 			}
 			""";
 
-	public static final String COMMAND_REQUEST = """
+	public static final String COMMAND_CHAT_REPLY_REQUEST = """
 			{
 				"command": {
 					"action": "chat_reply",
@@ -177,13 +177,27 @@ public class BridgeServerTest {
 				"server_epoch": "45e913d2e607dad3da96e4f2"
 			}			
 			""";
-	public static final String COMMAND_RESPONSE = """
+	public static final String COMMAND_CHAT_REPLY_RESPONSE = """
 			{
 				"ok": true,
 				"data": {
 					"visibility": "public",
 					"delivered": true
 				}
+			}
+			""";
+	
+	public static final String COMMAND_MODULES_REQUEST = """
+			{
+			  "command": {
+			    "action": "modules",
+			    "name_query": "",
+			    "offset": 0,
+			    "limit": 100
+			  },
+			  "timeout": 30,
+			  "request_id": "101980cefecc4c379c4074c91092e7eb",
+			  "server_epoch": "497cc2431cca1f4cd8602f31"
 			}
 			""";
 	
@@ -345,7 +359,7 @@ public class BridgeServerTest {
 		// Arrange
 		CommandResponse expected = new CommandResponse(true, new CommandResponse.Data(true));
 		when(mockBridgeConnection.bridgeCommand(anyString()))
-			.thenReturn(Optional.of(COMMAND_RESPONSE));
+			.thenReturn(Optional.of(COMMAND_CHAT_REPLY_RESPONSE));
 		
 		// Act
 		var status = underTest.bridgeCommand(BridgeCommand.builder()

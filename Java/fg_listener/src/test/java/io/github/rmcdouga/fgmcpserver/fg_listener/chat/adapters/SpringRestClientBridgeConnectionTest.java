@@ -219,8 +219,8 @@ class SpringRestClientBridgeConnectionTest {
 	@Test
 	void testBridgeCommand_Success() {
 		// Arrange
-		String expectedRequest = BridgeServerTest.COMMAND_REQUEST;
-		String expectedResponse = BridgeServerTest.COMMAND_RESPONSE;
+		String expectedRequest = BridgeServerTest.COMMAND_CHAT_REPLY_REQUEST;
+		String expectedResponse = BridgeServerTest.COMMAND_CHAT_REPLY_RESPONSE;
 		stubFor(WireMock.post(WireMock.urlEqualTo("/api/command"))
 				.willReturn(WireMock.aResponse()
 						.withHeader("Content-Type", "application/json")
