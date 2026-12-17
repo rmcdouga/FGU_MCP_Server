@@ -3,6 +3,7 @@ package io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge;
 import java.util.List;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.RequesterRole;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 
 /** A batch of pending chat queries returned by the FG MCP bridge. */
@@ -28,7 +29,7 @@ public record QueryBatch(
             QueryId queryId,
             String question,
             String sender,
-            String requesterRole,
+            RequesterRole requesterRole,
             String replyVisibility,
             String character,
             String campaign,

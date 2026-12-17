@@ -18,8 +18,10 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeCommand.Comm
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServer.BridgeServerException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.RequesterRole;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
+import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -28,6 +30,7 @@ public class BridgeServerTest {
 	
 	private static final JsonMapper jsonMapper = JsonMapper.builder()
 														   .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+														   .enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS)
 														   .build();;
 	private final BridgeConnection mockBridgeConnection;
 	private final BridgeServer underTest;
@@ -299,7 +302,7 @@ public class BridgeServerTest {
 										QueryId.fromString("1794602634-294694:chat:3"),
 										"Tell me about yourself",
 										"GM",
-										"gm",
+										RequesterRole.GM,
 										"public_spoiler_free",
 										"",
 										"SimpleTestCampaign",

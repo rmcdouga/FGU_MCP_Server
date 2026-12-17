@@ -3,6 +3,7 @@ package io.github.rmcdouga.fgmcpserver.fg_listener;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -12,15 +13,21 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.jackson.JacksonMixin;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.client.RestClient;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
 import io.github.rmcdouga.fgmcpserver.fg_listener.JsonData.JsonDataException;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor.ReadTools;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.PromptBuilder.ReadTool;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerState;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ListenerRuntimeConfig;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.FileListenerStateStore;
@@ -28,11 +35,14 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.ListenerRuntimeL
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringRestClientBridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServer;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeStatus;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.SpringAiHarnessConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 import org.springaicommunity.acp.harness.client.AcpHarnessClient;
+
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootApplication
@@ -61,9 +71,9 @@ public class FgListenerApplication {
 	
 	@Bean
 	AiChatProcessor aiChatProcessor(BridgeServer bridgeConnection, AiHarness aiModel, ListenerState listenerState,
-			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig) {
+			ListenerStateStore listenerStateStore, ListenerRuntimeConfig runtimeConfig, ReadTools readTools) {
 		return new AiChatProcessor(bridgeConnection, Executors.newVirtualThreadPerTaskExecutor(), aiModel, listenerState,
-				listenerStateStore, runtimeConfig.campaignLock());
+				listenerStateStore, runtimeConfig.campaignLock(), readTools);
 	}
 
 	@Bean
@@ -108,6 +118,25 @@ public class FgListenerApplication {
 		Path absoluteStatePath = statePath.toAbsolutePath().normalize();
 		Path lockPath = absoluteStatePath.resolveSibling(absoluteStatePath.getFileName().toString() + ".lock");
 		return ListenerRuntimeLock.acquire(lockPath);
+	}
+	
+	@Bean
+	ReadTools readTools(JsonMapper jsonMapper, @Value("classpath:read_tools_gm.json") Resource gmReadToolsJson, @Value("classpath:read_tools_player.json") Resource playerReadToolsJson) throws IOException{
+		return new ReadTools(
+				jsonMapper.readValue(gmReadToolsJson.getContentAsByteArray(), new TypeReference<List<ReadTool>>() {}),
+				jsonMapper.readValue(playerReadToolsJson.getContentAsByteArray(), new TypeReference<List<ReadTool>>() {})
+				);
+	}
+
+	@JacksonMixin(QueryId.class)
+	public static abstract class QueryIdMixin {
+		@JsonCreator
+		public static QueryId fromString(String queryIdString) {
+			return null;
+		}
+
+	    @JsonValue
+	    public abstract String asString();
 	}
 	
 	@Profile("!disable-main-app-runner")

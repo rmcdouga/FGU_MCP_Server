@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.FgChatPrompt;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.PromptBuilder.ReadTool;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeCommand;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServer;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.QueryBatch;
@@ -39,21 +40,24 @@ public class AiChatProcessor {
 	private final AiHarness aiModel;
 	private final ListenerStateStore listenerStateStore;
 	private final CampaignLock campaignLock;
+	private final ReadTools readTools;	// Holds the tools available for reading data from the Fantasy Grounds campaign.
 	private ListenerState listenerState;	// Holds the state of the listener, including the status of chat messages and cursor position.
 	// These are temporarily here until we can refactor the ChatPlanner to not require them.
 	
 	// State
 	private boolean stopProcessing = false;	// Flag to indicate whether the processing should be stopped.
 	
+	public record ReadTools(List<ReadTool> gmTools, List<ReadTool> playerTools) {}
 	
 	public AiChatProcessor(BridgeServer bridgeServer, ExecutorService executorService, AiHarness aiModel,
-			ListenerState listenerState, ListenerStateStore listenerStateStore, CampaignLock campaignLock) {
+			ListenerState listenerState, ListenerStateStore listenerStateStore, CampaignLock campaignLock, ReadTools readTools) {
 		this.bridgeServer = bridgeServer;
 		this.executorService = executorService;
 		this.aiModel = aiModel;
 		this.listenerState = listenerState;
 		this.listenerStateStore = listenerStateStore;
 		this.campaignLock = campaignLock;
+		this.readTools = readTools;
 	}
 	
 	public void startProcessing() {
@@ -159,7 +163,10 @@ public class AiChatProcessor {
 		        						  .build()
 					        	)
 		        		.build()
-		        .readTools(List.of())
+		        .readTools(switch (request.requesterRole()) {
+					        	case GM -> readTools.gmTools();
+					        	case PLAYER -> readTools.playerTools();
+					        })
 		        .sendPrompt(sessionId)
 		        ;
 		return response;

@@ -15,6 +15,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.FgListenerApplication;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.FgChatPrompt;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.RequesterRole;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import tools.jackson.databind.json.JsonMapper;
@@ -43,7 +44,7 @@ class AiModelIT {
 		        						  .queryId(QueryId.fromString("1794602634-294694:chat:3"))
 		        						  .question("Tell me about yourself")
 		        						  .sender("GM")
-		        						  .requesterRole("gm")
+		        						  .requesterRole(RequesterRole.GM)
 		        						  .replyVisibility("public_spoiler_free")
 		        						  .character("")
 		        						  .campaign("SimpleTestCampaign")
@@ -62,7 +63,7 @@ class AiModelIT {
 
 	@Test
 	void test_Model(@Autowired AiHarness aiModel) throws Exception {
-		AiResponse response = AiHarnessTest.sendPrompt(aiModel);
+		AiResponse response = AiHarnessTest.sendPrompt(aiModel, RequesterRole.GM);
 
 		assertThat(response).isNotNull();
 		System.out.println("Model response:\n" + response);

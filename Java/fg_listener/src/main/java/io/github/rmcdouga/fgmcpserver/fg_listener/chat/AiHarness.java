@@ -8,6 +8,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.RequesterRole;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.AiHarnessConnection;
 import tools.jackson.databind.json.JsonMapper;
@@ -219,7 +220,7 @@ public class AiHarness {
 			QueryId queryId,
 			String question,
 			String sender,
-			String requesterRole,
+			RequesterRole requesterRole,
 			String replyVisibility,
 			String character,
 			String campaign,
@@ -244,14 +245,14 @@ public class AiHarness {
 
 		/** Factory for a request without prefetched RAG passages. */
 		public static FgChatPrompt withoutRag(QueryId queryId, String question, String sender,
-				String requesterRole, String replyVisibility, String character,
+				RequesterRole requesterRole, String replyVisibility, String character,
 				String campaign, String ruleset) {
 			return new FgChatPrompt(queryId, question, sender, requesterRole, replyVisibility,
 					character, campaign, ruleset, null);
 		}
 		/** Factory for a request with prefetched RAG passages. */
 		public static FgChatPrompt withRag(QueryId queryId, String question, String sender,
-				String requesterRole, String replyVisibility, String character,
+				RequesterRole requesterRole, String replyVisibility, String character,
 				String campaign, String ruleset, PrefetchedRag prefetchedRag) {
 			return new FgChatPrompt(queryId, question, sender, requesterRole, replyVisibility,
 					character, campaign, ruleset, prefetchedRag);
@@ -288,7 +289,7 @@ public class AiHarness {
 			private QueryId queryId;
 			private String question;
 			private String sender;
-			private String requesterRole;
+			private RequesterRole requesterRole;
 			private String replyVisibility;
 			private String character;
 			private String campaign;
@@ -312,7 +313,7 @@ public class AiHarness {
 				return this;
 			}
 
-			public Builder requesterRole(String requesterRole) {
+			public Builder requesterRole(RequesterRole requesterRole) {
 				this.requesterRole = requesterRole;
 				return this;
 			}
@@ -351,7 +352,7 @@ public class AiHarness {
 				Objects.requireNonNull(queryId, "queryId cannot be null");
 				require(question, "question");
 				require(sender, "sender");
-				require(requesterRole, "requesterRole");
+				Objects.requireNonNull(requesterRole, "requesterRole cannot be null");
 				require(replyVisibility, "replyVisibility");
 				Objects.requireNonNull(character, "character cannot be null");
 				require(campaign, "campaign");

@@ -13,6 +13,7 @@ import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiChatProcessor.ReadTools;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServer;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeStatus;
@@ -21,6 +22,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.QueryBatch;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CampaignLock;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.CursorLocation;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.RequesterRole;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.ListenerStateStore;
 
@@ -44,7 +46,7 @@ class AiChatProcessorTest {
 		// Act
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			var processor = new AiChatProcessor(mockBridgeServer, executor, mockAiModel,
-					ListenerState.empty(), stateStore, CampaignLock.lockedTo("Campaign B"));
+					ListenerState.empty(), stateStore, CampaignLock.lockedTo("Campaign B"), new ReadTools(List.of(), List.of()));
 
 			processor.runOnce();
 		}
@@ -67,7 +69,7 @@ class AiChatProcessorTest {
 		// Act
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			var processor = new AiChatProcessor(mockBridgeServer, executor, mockAiModel,
-					ListenerState.empty(), stateStore, new CampaignLock());
+					ListenerState.empty(), stateStore, new CampaignLock(), new ReadTools(List.of(), List.of()));
 
 			processor.runOnce();
 		}
@@ -93,7 +95,7 @@ class AiChatProcessorTest {
 				List.of(new QueryBatch.QueryEntry(
 						"instructions",
 						new QueryBatch.ChatRequest(QueryId.fromString("session-a:chat:3"),
-								"Q", "GM", "gm", "public_spoiler_free", "", "Campaign A", "5E"),
+								"Q", "GM", RequesterRole.GM, "public_spoiler_free", "", "Campaign A", "5E"),
 						"wrapped", 3)),
 				8, false, "epoch-a", SessionId.fromString("session-a"))));
 		when(mockBridgeServer.bridgeCommand(any()))
@@ -103,7 +105,7 @@ class AiChatProcessorTest {
 		// Act
 		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			var processor = new AiChatProcessor(mockBridgeServer, executor, mockAiModel,
-					ListenerState.empty(), stateStore, new CampaignLock());
+					ListenerState.empty(), stateStore, new CampaignLock(), new ReadTools(List.of(), List.of()));
 
 			processor.runOnce();
 		}
