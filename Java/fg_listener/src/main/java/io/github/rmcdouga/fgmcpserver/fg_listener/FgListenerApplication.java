@@ -164,9 +164,9 @@ public class FgListenerApplication {
         	}
         	if (runtimeConfig.onceMode()) {
         		aiChatProcessor.runOnce();
-        		return;
+        	} else {
+        		aiChatProcessor.startProcessing();
         	}
-			aiChatProcessor.startProcessing();
         };
     }
 
