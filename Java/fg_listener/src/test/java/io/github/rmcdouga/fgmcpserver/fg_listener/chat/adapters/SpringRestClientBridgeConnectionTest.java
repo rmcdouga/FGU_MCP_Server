@@ -49,7 +49,7 @@ class SpringRestClientBridgeConnectionTest {
 	private static final String ACTUAL_SERVER_URL = "http://127.0.0.1:18765/";
 
 	private static final boolean WIREMOCK_RECORDING = false;
-
+	private static final AdapterMockData mockAdapterData = new AdapterMockData("45e913d2e607dad3da96e4f2", "1794602634-294694");
 
 	private final BridgeConnection underTest;
 	private final String token;
@@ -86,7 +86,7 @@ class SpringRestClientBridgeConnectionTest {
 	
 	@Test
 	void testBridgeStatus_Success() {
-		String expected = BridgeServerTest.SERVER_STATUS_RESPONSE_SUCCESS;
+		String expected = mockAdapterData.bridge().serverStatusResponseSuccess();
 		// Arrange
 		stubFor(WireMock.get(WireMock.urlEqualTo("/api/status"))
 				.willReturn(WireMock.aResponse()
@@ -106,7 +106,7 @@ class SpringRestClientBridgeConnectionTest {
 	@Test
 	void testBridgeStatus_Failure() {
 		// Arrange
-		String expected = BridgeServerTest.SERVER_STATUS_RESPONSE_FAIL;
+		String expected = mockAdapterData.bridge().serverStatusResponseFail();
 		stubFor(WireMock.get(WireMock.urlEqualTo("/api/status"))
 				.willReturn(WireMock.aResponse()
 						.withHeader("Content-Type", "application/json")
@@ -167,7 +167,7 @@ class SpringRestClientBridgeConnectionTest {
 	@Test
 	void testPollForChatEvents_Success_NoEntries() {
 		// Arrange
-		String expected = BridgeServerTest.CHAT_EVENTS_RESPONSE_SUCCESS_NO_ENTRIES;
+		String expected = mockAdapterData.bridge().chatEventsResponseSuccessNoEntries();
 		stubFor(WireMock.get(WireMock.urlPathEqualTo("/api/chat/queries"))
 				.withQueryParam("after", WireMock.equalTo("0"))
 				.withQueryParam("limit", WireMock.equalTo("50"))
@@ -193,7 +193,7 @@ class SpringRestClientBridgeConnectionTest {
 	@Test
 	void testPollForChatEvents_Success_WithEntries() {
 		// Arrange
-		String expected = BridgeServerTest.CHAT_EVENTS_RESPONSE_SUCCESS_WITH_ENTRIES;
+		String expected = mockAdapterData.bridge().chatEventsResponseSuccessWithEntries();
 		stubFor(WireMock.get(WireMock.urlPathEqualTo("/api/chat/queries"))
 				.withQueryParam("after", WireMock.equalTo("0"))
 				.withQueryParam("limit", WireMock.equalTo("50"))

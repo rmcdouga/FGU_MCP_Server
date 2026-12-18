@@ -21,6 +21,7 @@ import io.github.rmcdouga.fgmcpserver.fg_listener.FgListenerApplication;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.AiResponse;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.FgChatPrompt;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.AiHarness.PromptBuilder.ReadTool;
+import io.github.rmcdouga.fgmcpserver.fg_listener.chat.adapters.AdapterMockData;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.QueryId;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.RequesterRole;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.domain.SessionId;
@@ -32,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class AiHarnessTest {
+
 	private final static Logger log = LoggerFactory.getLogger(AiHarnessTest.class);
 	
 	private static final Path RESOURCES_DIR = Path.of("src", "test", "resources");
@@ -48,6 +50,7 @@ class AiHarnessTest {
 													.enable(EnumFeature.WRITE_ENUMS_TO_LOWERCASE)
 													.addMixIn(QueryId.class, FgListenerApplication.QueryIdMixin.class)
 												    .build();
+	private static final AdapterMockData mockAdapterData = new AdapterMockData("45e913d2e607dad3da96e4f2", "1794602634-294694");
 	private final ArgumentCaptor<String> promptCaptor;
 	
 	private final AiHarness aiModel;
@@ -61,7 +64,7 @@ class AiHarnessTest {
 	@Test
 	void testSendPromptPlayer() throws Exception {
 		when(mockAiHarness.sendPrompt(any(SessionId.class), promptCaptor.capture()))
-			.thenReturn("{\"text\":\"Hello, world!\",\"spoiler_free\":true,\"host_only\":false,\"changes_json\":\"[]\",\"notes_json\":\"[]\"}");
+			.thenReturn(mockAdapterData.aiHarness().aiHarnessMockResponse());
 		
 		AiResponse result = sendPrompt(aiModel, RequesterRole.PLAYER);
 		assertThat(result.text()).isEqualTo("Hello, world!");
@@ -81,7 +84,7 @@ class AiHarnessTest {
 	@Test
 	void testSendPromptGm() throws Exception {
 		when(mockAiHarness.sendPrompt(any(SessionId.class), promptCaptor.capture()))
-			.thenReturn("{\"text\":\"Hello, world!\",\"spoiler_free\":true,\"host_only\":false,\"changes_json\":\"[]\",\"notes_json\":\"[]\"}");
+			.thenReturn(mockAdapterData.aiHarness().aiHarnessMockResponse());
 		
 		AiResponse result = sendPrompt(aiModel, RequesterRole.GM);
 		assertThat(result.text()).isEqualTo("Hello, world!");
