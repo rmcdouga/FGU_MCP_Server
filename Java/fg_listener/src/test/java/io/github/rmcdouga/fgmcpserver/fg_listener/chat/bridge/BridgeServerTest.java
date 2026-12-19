@@ -39,91 +39,6 @@ public class BridgeServerTest {
 
 	
 
-	public static final String CHAT_LINES_RESPONSE_WITH_ENTRIES = """
-			{
-				"lines": [
-				{
-					"id": "1794602634-294694:chat:1",
-					"sequence": 1,
-					"text": "[FG MCP] Connected to the local MCP server. Reads run directly; writes/deletes use remembered Yes/No permission dialogs.",
-					"sender": "",
-					"role": "player",
-					"visibility": "public"
-				}, {
-					"id": "1794602634-294694:chat:2",
-					"sequence": 2,
-					"text": "This is anoithe chat message",
-					"sender": "GM",
-					"role": "gm",
-					"visibility": "public"
-				}, {
-					"id": "1794602634-294694:chat:3",
-					"sequence": 3,
-					"text": "@ai Tell me about yourself",
-					"sender": "GM",
-					"role": "gm",
-					"visibility": "public"
-				}, {
-					"id": "1794602634-294694:chat:4",
-					"sequence": 4,
-					"text": "I’m an AI assistant for this 5E campaign. I can help explain rules, summarize information the group can see, and assist with campaign planning. I don’t have a personal character or experiences of my own.",
-					"sender": "[FG MCP AI]",
-					"role": "assistant",
-					"visibility": "public"
-				}, {
-					"id": "1794602634-294694:chat:5",
-					"sequence": 5,
-					"text": "@AI tell me more",
-					"sender": "GM",
-					"role": "gm",
-					"visibility": "host"
-				}],
-				"cursor": 5,
-				"missed_entries": false,
-				"server_epoch": "45e913d2e607dad3da96e4f2",
-				"session": "1794602634-294694"
-			}
-			""";
-
-	public static final String COMMAND_CHAT_REPLY_REQUEST = """
-			{
-				"command": {
-					"action": "chat_reply",
-					"query_id": "1794602634-294694:chat:3",
-					"text": "This is the resulting text from the AI assistant.",
-					"spoiler_free": true,
-					"host_only": false,
-					"status_error": false
-				},
-				"timeout": 30,
-				"request_id": "9b9dfb194601484ab5d9daa3fd35bd78",
-				"server_epoch": "45e913d2e607dad3da96e4f2"
-			}			
-			""";
-	public static final String COMMAND_CHAT_REPLY_RESPONSE = """
-			{
-				"ok": true,
-				"data": {
-					"visibility": "public",
-					"delivered": true
-				}
-			}
-			""";
-	
-	public static final String COMMAND_MODULES_REQUEST = """
-			{
-			  "command": {
-			    "action": "modules",
-			    "name_query": "",
-			    "offset": 0,
-			    "limit": 100
-			  },
-			  "timeout": 30,
-			  "request_id": "101980cefecc4c379c4074c91092e7eb",
-			  "server_epoch": "45e913d2e607dad3da96e4f2"
-			}
-			""";
-	
 	public BridgeServerTest(@Mock BridgeConnection mockBridgeConnection) {
 		this.mockBridgeConnection = mockBridgeConnection;
 		this.underTest = new BridgeServer(jsonMapper, mockBridgeConnection);
@@ -282,7 +197,7 @@ public class BridgeServerTest {
 		// Arrange
 		CommandResponse expected = new CommandResponse(true, new CommandResponse.Data(true));
 		when(mockBridgeConnection.bridgeCommand(anyString()))
-			.thenReturn(Optional.of(COMMAND_CHAT_REPLY_RESPONSE));
+			.thenReturn(Optional.of(mockAdapterData.bridge().commandChatReplyResponseSuccess()));
 		
 		// Act
 		var status = underTest.bridgeCommand(BridgeCommand.builder()

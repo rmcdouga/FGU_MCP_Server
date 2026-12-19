@@ -27,7 +27,6 @@ import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 
 import io.github.rmcdouga.fgmcpserver.fg_listener.ConfigJson;
 import io.github.rmcdouga.fgmcpserver.fg_listener.FgListenerApplication;
-import io.github.rmcdouga.fgmcpserver.fg_listener.chat.bridge.BridgeServerTest;
 import io.github.rmcdouga.fgmcpserver.fg_listener.chat.ports.BridgeConnection;
 
 @WireMockTest()
@@ -219,8 +218,8 @@ class SpringRestClientBridgeConnectionTest {
 	@Test
 	void testBridgeCommand_Success() {
 		// Arrange
-		String expectedRequest = BridgeServerTest.COMMAND_CHAT_REPLY_REQUEST;
-		String expectedResponse = BridgeServerTest.COMMAND_CHAT_REPLY_RESPONSE;
+		String expectedRequest = mockAdapterData.bridge().commandChatReplyRequest();
+		String expectedResponse = mockAdapterData.bridge().commandChatReplyResponseSuccess();
 		stubFor(WireMock.post(WireMock.urlEqualTo("/api/command"))
 				.willReturn(WireMock.aResponse()
 						.withHeader("Content-Type", "application/json")
