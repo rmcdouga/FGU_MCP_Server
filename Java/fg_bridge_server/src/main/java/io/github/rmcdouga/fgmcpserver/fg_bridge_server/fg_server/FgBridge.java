@@ -10,4 +10,10 @@ public class FgBridge implements FgBridgeIn {
 		return null;
 	}
 
+	@Override
+	public String guard(String token, String session, String _fgmcp_req, String ai_after) {
+		// TODO This needs to be implemented.
+		return null;
+	}
+
 }

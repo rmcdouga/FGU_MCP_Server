@@ -4,4 +4,6 @@ public interface FgBridgeIn {
 
 	String hello(String token, String session, String _fgmcp_req, String info);
 
+	String guard(String token, String session, String _fgmcp_req, String ai_after);
+
 }

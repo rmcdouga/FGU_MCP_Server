@@ -21,4 +21,11 @@ public class FgBridgeInController  {
 	public String hello(String token, String session, String _fgmcp_req, String info) {
 		return fgBridgeIn.hello(token, session, _fgmcp_req, info);		
 	}
+	
+	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-15&ai_after=0
+	@GetMapping("guard")
+	public String guard(String token, String session, String _fgmcp_req, String ai_after) {
+		return fgBridgeIn.guard(token, session, _fgmcp_req, ai_after);		
+	}
+	
 }
