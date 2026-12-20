@@ -19,6 +19,8 @@ import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeI
 @WebMvcTest(FgBridgeInController.class)
 @AutoConfigureRestTestClient
 class FgBridgeInControllerTest {
+	private static final String PARAM_NAME_EPOCH = "epoch";
+
 	private static final String PARAM_NAME_AI_AFTER = "ai_after";
 
 	private static final Logger log = LoggerFactory.getLogger(FgBridgeInControllerTest.class);
@@ -98,10 +100,35 @@ class FgBridgeInControllerTest {
 		verify(fgBridgeIn).guard(param_value_token, param_value_session, param_value_fgmcp_req, param_value_ai_after);
 	}
 
-	@Disabled("Not yet implemented")
 	@Test
 	void testPoll() {
-		fail("Not yet implemented");
+		// Arrange
+		String param_value_token = "9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11";
+		String param_value_session = "1797371901-485413";
+		String param_value_fgmcp_req = "1-1";
+		String param_value_epoch = "eaf6c28a9adb516b8c234feb";
+		
+		String expected = "{\"ok\":true,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\"}";
+		when(fgBridgeIn.poll(anyString(), anyString(), anyString(), anyString()))
+			.thenReturn(expected);
+		
+		// Act
+		// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-9&epoch=eaf6c28a9adb516b8c234feb
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/poll")
+									   .queryParam(PARAM_NAME_TOKEN, param_value_token)
+									   .queryParam(PARAM_NAME_SESSION, param_value_session)
+									   .queryParam(PARAM_NAME_FGMCP_REQ, param_value_fgmcp_req)
+									   .queryParam(PARAM_NAME_EPOCH, param_value_epoch)
+									   .build()
+									   .encode()
+									   .toUri()
+									   )
+							.exchange()
+							.expectBody(String.class)
+							.isEqualTo(expected);
+		
+		// Assert
+		verify(fgBridgeIn).poll(param_value_token, param_value_session, param_value_fgmcp_req, param_value_epoch);
 	}
 
 	@Disabled("Not yet implemented")

@@ -5,15 +5,21 @@ import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeI
 public class FgBridge implements FgBridgeIn {
 
 	@Override
-	public String hello(String token, String session, String _fgmcp_req, String info) {
+	public String hello(String token, String session, String fgmcp_req, String info) {
 		// TODO This needs to be implemented.
-		return null;
+		throw new UnsupportedOperationException("Not yet implemented.");
 	}
 
 	@Override
-	public String guard(String token, String session, String _fgmcp_req, String ai_after) {
+	public String guard(String token, String session, String fgmcp_req, String ai_after) {
 		// TODO This needs to be implemented.
-		return null;
+		throw new UnsupportedOperationException("Not yet implemented.");
+	}
+
+	@Override
+	public String poll(String token, String session, String fgmcp_req, String epoch) {
+		// TODO This needs to be implemented.
+		throw new UnsupportedOperationException("Not yet implemented.");
 	}
 
 }

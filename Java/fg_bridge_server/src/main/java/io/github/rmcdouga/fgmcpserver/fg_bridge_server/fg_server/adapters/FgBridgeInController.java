@@ -28,4 +28,9 @@ public class FgBridgeInController  {
 		return fgBridgeIn.guard(token, session, _fgmcp_req, ai_after);		
 	}
 	
+	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-9&epoch=eaf6c28a9adb516b8c234feb
+	@GetMapping("poll")
+	public String poll(String token, String session, String _fgmcp_req, String epoch) {
+		return fgBridgeIn.poll(token, session, _fgmcp_req, epoch);
+	}
 }
