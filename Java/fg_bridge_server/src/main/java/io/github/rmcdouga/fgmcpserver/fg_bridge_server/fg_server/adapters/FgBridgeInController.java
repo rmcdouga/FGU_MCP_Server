@@ -39,4 +39,10 @@ public class FgBridgeInController  {
 	public String tick(String token, String session, String _fgmcp_req, String ai_after) {
 		return fgBridgeIn.tick(token, session, _fgmcp_req, ai_after);		
 	}
+	
+	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-22&total=1&transfer=1&upload=1&data=%7B%22type%22%3A%22text%22%2C%22content%22%3A%22Hello+World.%22%7D&index=1
+	@GetMapping("upload")
+	public String upload(String token, String session, String _fgmcp_req, String total, String transfer, String upload, String data, String index) {
+		return fgBridgeIn.upload(token, session, _fgmcp_req, total, transfer, upload, data, index);	
+	}
 }

@@ -19,6 +19,16 @@ import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeI
 @WebMvcTest(FgBridgeInController.class)
 @AutoConfigureRestTestClient
 class FgBridgeInControllerTest {
+	private static final String PARAM_NAME_INDEX = "index";
+
+	private static final String PARAM_NAME_DATA = "data";
+
+	private static final String PARAM_NAME_UPLOAD = "upload";
+
+	private static final String PARAM_NAME_TRANSFER = "transfer";
+
+	private static final String PARAM_NAME_TOTAL = "total";
+
 	private static final String PARAM_NAME_EPOCH = "epoch";
 
 	private static final String PARAM_NAME_AI_AFTER = "ai_after";
@@ -139,7 +149,7 @@ class FgBridgeInControllerTest {
 		String param_value_fgmcp_req = "1-1";
 		String param_value_ai_after = "0";
 
-		String expected = "{\"ok\":true,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\"}";
+		String expected = "{\"ok\":true,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\",\"ai_status\":[],\"ai_cursor\":0,\"queue_pending\":0}";
 		when(fgBridgeIn.tick(anyString(), anyString(), anyString(), anyString()))
 			.thenReturn(expected);
 		
@@ -162,9 +172,51 @@ class FgBridgeInControllerTest {
 		verify(fgBridgeIn).tick(param_value_token, param_value_session, param_value_fgmcp_req, param_value_ai_after);
 	}
 
-	@Disabled("Not yet implemented")
 	@Test
 	void testUpload() {
-		fail("Not yet implemented");
+		// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-4&total=1&transfer=1797371901-485413-u1&upload=1797371901-485413-u1-s640
+		// &data=7b226576656e7473223a5b7b2273656e646572223a22222c2274696d65223a313739373337313930352c227669736962696c697479223a227075626c6963222c226964223a22313739373337313930312d3438353431333a636861743a31222c2274657874223a225b4647204d43505d20436f6e6e656374656420746f20746865206c6f63616c204d4350207365727665722e2052656164732072756e206469726563746c793b207772697465732f64656c65746573207573652072656d656d6265726564205965732f4e6f207065726d697373696f6e206469616c6f67732e222c226576656e74223a22636861745f6c696e65222c22726f6c65223a22706c61796572227d5d2c226b696e64223a226576656e7473227d
+		// &index=1
+		// Arrange
+		String param_value_token = "9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11";
+		String param_value_session = "1797371901-485413";
+		String param_value_fgmcp_req = "1-1";
+		String param_value_total = "1";
+		String param_value_transfer = "1797371901-485413-u1";
+		String param_value_upload = "1797371901-485413-u1-s640";
+		String param_value_data = "7b226576656e7473223a5b7b2273656e646572223a22222c2274696d65223a313739373337313930352c227669736962696c697479223a227075626c6963222c226964223a22313739373337313930312d3438353431333a636861743a31222c2274657874223a225b4647204d43505d20436f6e6e656374656420746f20746865206c6f63616c204d4350207365727665722e2052656164732072756e206469726563746c793b207772697465732f64656c65746573207573652072656d656d6265726564205965732f4e6f207065726d697373696f6e206469616c6f67732e222c226576656e74223a22636861745f6c696e65222c22726f6c65223a22706c61796572227d5d2c226b696e64223a226576656e7473227d";
+		String param_value_index = "1";
+
+		String expected = "{\"ok\":true,\"complete\":true}";
+		when(fgBridgeIn.upload(anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+			.thenReturn(expected);
+		
+		// Act
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/upload")
+									   .queryParam(PARAM_NAME_TOKEN, param_value_token)
+									   .queryParam(PARAM_NAME_SESSION, param_value_session)
+									   .queryParam(PARAM_NAME_FGMCP_REQ, param_value_fgmcp_req)
+									   .queryParam(PARAM_NAME_TOTAL, param_value_total)
+									   .queryParam(PARAM_NAME_TRANSFER, param_value_transfer)
+									   .queryParam(PARAM_NAME_UPLOAD, param_value_upload)
+									   .queryParam(PARAM_NAME_DATA, param_value_data)
+									   .queryParam(PARAM_NAME_INDEX, param_value_index)
+									   .build()
+									   .encode()
+									   .toUri()
+									   )
+							.exchange()
+							.expectBody(String.class)
+							.isEqualTo(expected);
+		
+		// Assert
+		verify(fgBridgeIn).upload(param_value_token, 
+								  param_value_session, 
+								  param_value_fgmcp_req, 
+								  param_value_total, 
+								  param_value_transfer, 
+								  param_value_upload, 
+								  param_value_data, 
+								  param_value_index);
 	}
 }

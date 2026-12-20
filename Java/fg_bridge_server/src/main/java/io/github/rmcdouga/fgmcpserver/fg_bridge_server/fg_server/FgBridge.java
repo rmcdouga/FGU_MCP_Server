@@ -28,4 +28,11 @@ public class FgBridge implements FgBridgeIn {
 		throw new UnsupportedOperationException("Not yet implemented.");
 	}
 
+	@Override
+	public String upload(String token, String session, String fgmcp_req, String total, String transfer, String upload,
+			String data, String index) {
+		// TODO This needs to be implemented.
+		throw new UnsupportedOperationException("Not yet implemented.");
+	}
+
 }

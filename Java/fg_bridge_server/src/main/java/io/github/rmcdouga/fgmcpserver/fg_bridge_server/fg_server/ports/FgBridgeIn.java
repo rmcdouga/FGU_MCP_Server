@@ -12,4 +12,6 @@ public interface FgBridgeIn {
 
 	String tick(String token, String session, String fgmcp_req, String ai_after);
 
+	String upload(String token, String session, String fgmcp_req, String total, 
+				  String transfer, String upload, String data, String index);
 }
