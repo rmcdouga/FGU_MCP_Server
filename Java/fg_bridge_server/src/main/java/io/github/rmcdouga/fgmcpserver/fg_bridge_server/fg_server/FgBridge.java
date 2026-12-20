@@ -22,4 +22,10 @@ public class FgBridge implements FgBridgeIn {
 		throw new UnsupportedOperationException("Not yet implemented.");
 	}
 
+	@Override
+	public String tick(String token, String session, String fgmcp_req, String ai_after) {
+		// TODO This needs to be implemented.
+		throw new UnsupportedOperationException("Not yet implemented.");
+	}
+
 }

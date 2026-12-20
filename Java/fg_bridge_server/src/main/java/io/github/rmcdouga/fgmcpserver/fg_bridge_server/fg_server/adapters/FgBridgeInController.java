@@ -33,4 +33,10 @@ public class FgBridgeInController  {
 	public String poll(String token, String session, String _fgmcp_req, String epoch) {
 		return fgBridgeIn.poll(token, session, _fgmcp_req, epoch);
 	}
+	
+	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-22&ai_after=0
+	@GetMapping("tick")
+	public String tick(String token, String session, String _fgmcp_req, String ai_after) {
+		return fgBridgeIn.tick(token, session, _fgmcp_req, ai_after);		
+	}
 }

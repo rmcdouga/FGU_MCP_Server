@@ -131,10 +131,35 @@ class FgBridgeInControllerTest {
 		verify(fgBridgeIn).poll(param_value_token, param_value_session, param_value_fgmcp_req, param_value_epoch);
 	}
 
-	@Disabled("Not yet implemented")
 	@Test
 	void testTick() {
-		fail("Not yet implemented");
+		// Arrange
+		String param_value_token = "9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11";
+		String param_value_session = "1797371901-485413";
+		String param_value_fgmcp_req = "1-1";
+		String param_value_ai_after = "0";
+
+		String expected = "{\"ok\":true,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\"}";
+		when(fgBridgeIn.tick(anyString(), anyString(), anyString(), anyString()))
+			.thenReturn(expected);
+		
+		// Act
+		// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-22&ai_after=0
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/tick")
+									   .queryParam(PARAM_NAME_TOKEN, param_value_token)
+									   .queryParam(PARAM_NAME_SESSION, param_value_session)
+									   .queryParam(PARAM_NAME_FGMCP_REQ, param_value_fgmcp_req)
+									   .queryParam(PARAM_NAME_AI_AFTER, param_value_ai_after)
+									   .build()
+									   .encode()
+									   .toUri()
+									   )
+							.exchange()
+							.expectBody(String.class)
+							.isEqualTo(expected);
+		
+		// Assert
+		verify(fgBridgeIn).tick(param_value_token, param_value_session, param_value_fgmcp_req, param_value_ai_after);
 	}
 
 	@Disabled("Not yet implemented")
