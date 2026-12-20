@@ -1,0 +1,24 @@
+package io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.adapters;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeIn;
+
+@RestController
+@RequestMapping("/bridge")
+public class FgBridgeInController  {
+	
+	private final FgBridgeIn fgBridgeIn;
+
+	public FgBridgeInController(FgBridgeIn fgBridgeIn) {
+		this.fgBridgeIn = fgBridgeIn;
+		super();
+	}
+	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-1&info=%7B%22ruleset%22%3A%225E%22%2C%22host%22%3Atrue%2C%22version%22%3A%220.4.12%22%2C%22campaign%22%3A%22SimpleTestCampaign%22%7D
+	@GetMapping("hello")
+	public String hello(String token, String session, String _fgmcp_req, String info) {
+		return fgBridgeIn.hello(token, session, _fgmcp_req, info);		
+	}
+}
