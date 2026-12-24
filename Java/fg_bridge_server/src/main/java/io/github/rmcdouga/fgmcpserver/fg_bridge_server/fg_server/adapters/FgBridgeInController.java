@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.FgServerState;
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeIn;
 
 @RestController
@@ -83,7 +84,13 @@ public class FgBridgeInController  {
 	
 	 @ExceptionHandler(NullPointerException.class)
 	 @ResponseStatus(HttpStatus.BAD_REQUEST) // Returns 400
-	    public String handleConflict(NullPointerException ex) {
+	    public String handleNullPointer(NullPointerException ex) {
+	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
+	    }
+
+	 @ExceptionHandler(FgServerState.InvalidTokenException.class)
+	 @ResponseStatus(HttpStatus.UNAUTHORIZED) // Returns 401
+	    public String handleFgServerStateExceptiont(FgServerState.InvalidTokenException ex) {
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
 }

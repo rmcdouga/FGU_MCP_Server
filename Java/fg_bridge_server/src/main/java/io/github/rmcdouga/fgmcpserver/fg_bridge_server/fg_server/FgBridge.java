@@ -21,6 +21,7 @@ public class FgBridge implements FgBridgeIn {
 	@Override
 	public String hello(String token, String session, String fgmcp_req, String info) {
 		log.info("hello(token={}, session={}, fgmcp_req={}, info={})", token, session, fgmcp_req, info);
+		fgServerState.validateIncomingRequest(token, session);
 		var response = new HelloResponse(true, 2, fgServerState.serverEpoch(), new HelloResponse.TransportFeatures(true, true));
 		log.info("hello() returning {}", response);
 		return jsonMapper.writeValueAsString(response);

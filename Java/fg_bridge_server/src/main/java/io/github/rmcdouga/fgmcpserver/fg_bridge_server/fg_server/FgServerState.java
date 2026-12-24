@@ -29,25 +29,25 @@ public class FgServerState {
 		return serverEpoch;
 	}
 
-	public void validateIncomingRequest(String token, String sessionId) throws FgServerStateException {
+	public void validateIncomingRequest(String token, String sessionId)  {
 		checkToken(token);
 		checkSessionId(sessionId);
 	}
 
-	private void checkToken(String token) throws FgServerStateException {
+	private void checkToken(String token) {
 		if (!token().equals(token)) {
-			throw new FgServerStateException("token mismatch");
+			throw new InvalidTokenException("token mismatch");
 		};
 	}
 	
-	private void checkSessionId(String sessionId) throws FgServerStateException {
+	private void checkSessionId(String sessionId) {
 		if (extensionState == null) {
 			extensionState = extensionStateFactory.create(sessionId);
 		} else {
 			try {
 				extensionState.checkSession(sessionId);
 			} catch (FgExtensionStateException e) {
-				throw new FgServerStateException(e.getMessage(), e);
+				throw new InvalidSessionException(e.getMessage(), e);
 			}
 		}
 	}
@@ -59,17 +59,33 @@ public class FgServerState {
 	}
 	
 	@SuppressWarnings("serial")
-	public static class FgServerStateException extends Exception {
+	public static class InvalidTokenException extends RuntimeException {
 
-		public FgServerStateException(String message, Throwable cause) {
+		public InvalidTokenException(String message, Throwable cause) {
 			super(message, cause);
 		}
 
-		public FgServerStateException(String message) {
+		public InvalidTokenException(String message) {
 			super(message);
 		}
 
-		public FgServerStateException(Throwable cause) {
+		public InvalidTokenException(Throwable cause) {
+			super(cause);
+		}
+	}
+
+	@SuppressWarnings("serial")
+	public static class InvalidSessionException extends RuntimeException {
+
+		public InvalidSessionException(String message, Throwable cause) {
+			super(message, cause);
+		}
+
+		public InvalidSessionException(String message) {
+			super(message);
+		}
+
+		public InvalidSessionException(Throwable cause) {
 			super(cause);
 		}
 	}

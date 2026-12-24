@@ -11,7 +11,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.ConfigJson;
-import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.FgServerState.FgServerStateException;
 
 @ExtendWith(MockitoExtension.class)
 class FgServerStateTest {
@@ -55,7 +54,7 @@ class FgServerStateTest {
 		var token = "wrongtoken";
 		var sessionId = "sessionId1";
 		when(configJson.token()).thenReturn("token");
-		assertThatExceptionOfType(FgServerStateException.class).as("No exception should be thrown when validating a request with a good epoch and no session")
+		assertThatExceptionOfType(FgServerState.InvalidTokenException.class).as("No exception should be thrown when validating a request with a good epoch and no session")
 		   													   .isThrownBy(()->underTest.validateIncomingRequest(token, sessionId));
 	}
 
@@ -66,7 +65,7 @@ class FgServerStateTest {
 		when(configJson.token()).thenReturn(token).thenReturn(token);
 		underTest.validateIncomingRequest(token, sessionId);
 		
-		assertThatExceptionOfType(FgServerStateException.class).as("No exception should be thrown when validating a request with a good epoch and no session")
+		assertThatExceptionOfType(FgServerState.InvalidSessionException.class).as("No exception should be thrown when validating a request with a good epoch and no session")
 															   .isThrownBy(()->underTest.validateIncomingRequest(token, "sessionId2"));
 	}
 }

@@ -37,7 +37,24 @@ class FgServerIT {
 								 .jsonPath("$.protocol").isEqualTo(2)
 								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch())
 								 .jsonPath("$.transport_features.guard").isEqualTo(true)
-								 .jsonPath("$.transport_features.diagnostics").isEqualTo(true);
+								 .jsonPath("$.transport_features.diagnostics").isEqualTo(true)
+								 ;
+	}
+
+	@Test
+	void testHello_wrongToken(@Autowired FgServerState fgServerState) {
+		client.get().uri(ub->ub.path("/hello")
+							   .queryParam("token", "wrongToken")
+							   .queryParam("session", "FgServerIT_session")
+							   .queryParam("_fgmcp_req", "FgServerIT_fgmcp_req")
+							   .queryParam("info", "info")
+							   .build())
+					.accept(MediaType.APPLICATION_JSON)
+					.exchange()
+					.expectStatus().isUnauthorized()
+					.expectBody().jsonPath("$.ok").isEqualTo(false)
+								 .jsonPath("$.error").isEqualTo("token mismatch")
+								 ;
 	}
 
 	@Disabled("Not yet implemented")
@@ -53,7 +70,8 @@ class FgServerIT {
 					.exchange()
 					.expectStatus().isOk()
 					.expectBody().jsonPath("$.ok").isEqualTo(true)
-								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch());
+								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch())
+								 ;
 	}
 
 	@Disabled("Not yet implemented")
@@ -69,7 +87,8 @@ class FgServerIT {
 					.exchange()
 					.expectStatus().isOk()
 					.expectBody().jsonPath("$.ok").isEqualTo(true)
-								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch());
+								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch())
+								 ;
 	}
 
 	@Disabled("Not yet implemented")
@@ -105,7 +124,8 @@ class FgServerIT {
 					.exchange()
 					.expectStatus().isOk()
 					.expectBody().jsonPath("$.ok").isEqualTo(true)
-								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch());
+								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch())
+								 ;
 	}
 
 }
