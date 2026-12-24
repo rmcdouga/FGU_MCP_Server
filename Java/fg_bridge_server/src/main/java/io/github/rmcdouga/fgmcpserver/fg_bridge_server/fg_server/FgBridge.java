@@ -1,9 +1,13 @@
 package io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeIn;
 import tools.jackson.databind.json.JsonMapper;
 
 public class FgBridge implements FgBridgeIn {
+	private static final Logger log = LoggerFactory.getLogger(FgBridge.class);
 
 	private final JsonMapper jsonMapper;
 	private final FgServerState fgServerState;
@@ -16,9 +20,10 @@ public class FgBridge implements FgBridgeIn {
 
 	@Override
 	public String hello(String token, String session, String fgmcp_req, String info) {
-		
+		log.info("hello(token={}, session={}, fgmcp_req={}, info={})", token, session, fgmcp_req, info);
 		var response = new HelloResponse(true, 2, fgServerState.serverEpoch(), new HelloResponse.TransportFeatures(true, true));
-		return jsonMapper.writeValueAsString(response); 
+		log.info("hello() returning {}", response);
+		return jsonMapper.writeValueAsString(response);
 	}
 
 	@Override
