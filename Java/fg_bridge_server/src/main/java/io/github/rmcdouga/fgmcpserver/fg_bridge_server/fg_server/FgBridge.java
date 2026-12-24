@@ -1,13 +1,24 @@
 package io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server;
 
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeIn;
+import tools.jackson.databind.json.JsonMapper;
 
 public class FgBridge implements FgBridgeIn {
 
+	private final JsonMapper jsonMapper;
+	private final FgServerState fgServerState;
+	
+	public FgBridge(JsonMapper jsonMapper, FgServerState fgServerState) {
+		this.jsonMapper = jsonMapper;
+		this.fgServerState = fgServerState;
+		super();
+	}
+
 	@Override
 	public String hello(String token, String session, String fgmcp_req, String info) {
-		// TODO This needs to be implemented.
-		throw new UnsupportedOperationException("Not yet implemented.");
+		
+		var response = new HelloResponse(true, 2, fgServerState.serverEpoch(), new HelloResponse.TransportFeatures(true, true));
+		return jsonMapper.writeValueAsString(response); 
 	}
 
 	@Override
@@ -35,4 +46,23 @@ public class FgBridge implements FgBridgeIn {
 		throw new UnsupportedOperationException("Not yet implemented.");
 	}
 
+	public record HelloRequest(
+	        String ruleset,     // "5E"
+	        boolean host,       // true
+	        String version,     // "0.4.12"
+	        String campaign) {} // "SimpleTestCampaign"
+	
+	public record HelloResponse(
+	        boolean ok,
+	        int protocol,
+	        String serverEpoch,          // JSON: server_epoch
+	        TransportFeatures transportFeatures) {  // JSON: transport_features
+
+	    public record TransportFeatures(boolean guard, boolean diagnostics) {}
+
+	    /** Factory for the standard successful hello reply. */
+	    public static HelloResponse ok(String serverEpoch) {
+	        return new HelloResponse(true, 2, serverEpoch, new TransportFeatures(true, true));
+	    }
+	}
 }

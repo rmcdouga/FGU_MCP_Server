@@ -51,7 +51,7 @@ class FgBridgeInControllerTest {
 		String param_value_session = "1797371901-485413";
 		String param_value_fgmcp_req = "1-1";
 		String param_value_info = "{\"ruleset\":\"5E\",\"host\":true,\"version\":\"0.4.12\",\"campaign\":\"SimpleTestCampaign\"}";
-
+		IO.println(param_value_info);
 		String expected = "{\"ok\":true,\"protocol\":2,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\",\"transport_features\":{\"guard\":true,\"diagnostics\":true}}";
 		when(fgBridgeIn.hello(anyString(), anyString(), anyString(), anyString()))
 			.thenReturn(expected);

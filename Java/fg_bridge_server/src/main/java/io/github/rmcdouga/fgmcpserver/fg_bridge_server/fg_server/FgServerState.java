@@ -3,6 +3,7 @@ package io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 
+import io.github.rmcdouga.fgmcpserver.fg_bridge_server.ConfigJson;
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.FgExtensionState.FgExtensionStateException;
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.FgExtensionState.FgExtensionStateFactory;
 
@@ -11,28 +12,34 @@ public class FgServerState {
 	private final String serverEpoch = HexFormat.of().formatHex(randomBytes(12));
 
 	private final FgExtensionStateFactory extensionStateFactory;
+	private final ConfigJson configJson;
 	private FgExtensionState extensionState = null;
 	
-	public FgServerState(FgExtensionStateFactory extensionStateFactory) {
+	public FgServerState(FgExtensionStateFactory extensionStateFactory, ConfigJson configJson) {
 		this.extensionStateFactory = extensionStateFactory;
+		this.configJson = configJson;
 		super();
 	}
 
+	public String token() {
+		return configJson.token();
+	}
+	
 	public String serverEpoch() {
 		return serverEpoch;
 	}
 
-	public void validateIncomingRequest(String epoch, String sessionId) throws FgServerStateException {
-		checkServerEpoch(epoch);
+	public void validateIncomingRequest(String token, String sessionId) throws FgServerStateException {
+		checkToken(token);
 		checkSessionId(sessionId);
 	}
 
-	private void checkServerEpoch(String epoch) throws FgServerStateException {
-		if (!serverEpoch.equals(epoch)) {
-			throw new FgServerStateException("stale client — force reconnect");
+	private void checkToken(String token) throws FgServerStateException {
+		if (!token().equals(token)) {
+			throw new FgServerStateException("token mismatch");
 		};
 	}
-
+	
 	private void checkSessionId(String sessionId) throws FgServerStateException {
 		if (extensionState == null) {
 			extensionState = extensionStateFactory.create(sessionId);
