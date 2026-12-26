@@ -1,32 +1,31 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Treat Fantasy Grounds bridge protocol behavior as an externally observable compatibility boundary.
+  Analyze token/session validation, malformed input, safe errors, sensitive logging, state/epoch lifecycle,
+  concurrency, and neighboring-component impact for every relevant change.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - State user-visible behavior and explicit out-of-scope behavior.
+    - Assess protocol compatibility, security and failure behavior, and neighboring-component impact.
+    - Identify coordinated work required outside fg_bridge_server.
+  specs:
+    - Describe requirements as observable protocol behavior, including compatibility and failure scenarios.
+  design:
+    - Cover session, epoch, and concurrency behavior whenever stateful behavior changes.
+    - Define malformed-input and error behavior at the bridge boundary.
+  tasks:
+    - Include focused unit tests and HTTP integration or contract tests for protocol changes.
+    - Cover reconnect, stale session/epoch, and failure paths where relevant.
+    - For behavior requiring live Fantasy Grounds, add disabled JUnit tests with manual-run instructions.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Treat project-config constraints as normative unless an approved exception is recorded in the change.
+      - Stop and revise artifacts before implementing an undocumented protocol, security, state, or cross-component change.
+      - Do not require live Fantasy Grounds for routine automated verification; run disabled live tests manually only when emulation is insufficient.
+  archive:
+    guidance:
+      - Synchronize main specs and relevant user-facing documentation before archiving externally observable protocol or configuration changes.
