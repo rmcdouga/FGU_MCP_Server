@@ -50,9 +50,13 @@ refactoring Java in this repository.
 
 ## Types and classes
 - Use records for value types and data carriers.
+- A value with an invariant, a unit, or behavior of its own is a record that guards it
+  in a compact constructor, such as `Iban` or `Money`. Never wrap a value that has
+  none of these.
 - Use sealed interfaces or classes for closed hierarchies; they pair with pattern matching.
-- Create an interface only when there are multiple implementations or a real strategy
-  seam. Reject single-implementation interfaces.
+- Create an interface only when there are multiple implementations, a real strategy
+  seam, or a port in a ports-and-adapters architecture. Reject other
+  single-implementation interfaces.
 - Favor composition over inheritance.
 - Prefer static factory methods (`of`, `from`) over passing `null` to a constructor.
 - Avoid anonymous inner classes; extract them into named, testable types (for example a
@@ -62,10 +66,11 @@ refactoring Java in this repository.
 ## Naming
 - Name types after their responsibility, not a technical layer.
 - Reserve Spring stereotype suffixes for the role they name: `Controller` for web
-  endpoints, `Service` for service-layer beans, `Repository` for data access,
-  `Configuration` for config classes.
-- Avoid meaningless suffixes that hide responsibility: `*Impl`, `*Manager`, `*Creator`,
-  `*Util`, `*Helper`.
+  endpoints, `Repository` for data access, and `Configuration` for config classes.
+- Avoid suffixes that hide responsibility: `*Impl`, `*Service`, `*Manager`, `*Creator`,
+  `*Util`, and `*Helper`.
+- Reserve pattern-specific suffixes for types that actually fulfill that role:
+  `Factory` for actual factories and `Builder` for classes with method chaining.
 - Prefer record-style accessors without the `get` prefix (`configuration()` not
   `getConfiguration()`), but keep JavaBean getters where serialization expects them
   (for example Jackson-bound types).
@@ -85,8 +90,11 @@ refactoring Java in this repository.
 - Prefer the Stream API over imperative `for` loops, and terminal operations that return
   a value over `forEach`.
 - Return a value from a stream rather than mutating an output parameter inside `forEach`.
+- Prefer `Stream.of(...)` over `Arrays.stream(...)` for known elements.
 - Prefer `.toList()` over `.collect(Collectors.toList())`.
 - Prefer `List.of()`, `Set.of()`, `Map.of()` for small immutable collections.
+- Prefer `Stream.gather(...)` with a `Gatherer` over a custom `Spliterator` or stateful
+  `forEach` when a transformation retains state across elements or flushes a remainder.
 - Return empty collections, never `null`. Never put `null` into a collection.
 - Use named intermediate variables when a chain becomes hard to read.
 - For finite rule sets (for example validation), prefer a data table you stream over,
@@ -104,13 +112,24 @@ refactoring Java in this repository.
   operation throw and map the failure at the edge (see Exceptions).
 - When approaches tie, choose fewer lines; but prefer several simple lines over one dense
   line.
-- Prefer text blocks over `+`-concatenated multi-line strings; prefer `"...".formatted(...)`
-  over `String.format(...)`.
+- Use text blocks for all multiline content, including JSON, SQL, HTML, help text, and
+  templates. Do not use `+`-concatenation or embedded `\n` escapes; prefer
+  `"...".formatted(...)` over `String.format(...)`.
+- Prefer imports over fully qualified class names, remove unused imports, and do not put
+  blank lines between imports.
 - Prefer `Files.readString`/`writeString`/`lines` over manual reader and writer boilerplate.
 - Prefer try-with-resources over a manual `close()` on any `AutoCloseable`.
 - Prefer enums over magic strings for finite, well-defined sets.
-- Extract repeated literals into named constants; prefer named constants over bare numbers.
+- Extract repeated literals into named constants. Prefer character literals and named
+  constants over raw numeric literals.
+- Name a business value after the rule it states and give it the type that carries its
+  unit, such as `PAYMENT_TERM = Duration.ofDays(30)`, rather than inlining `30`.
+- Inline a variable that is assigned and used only once on the next line. Name an
+  intermediate only when a nested chain becomes hard to read or when the name states a
+  domain concept that the expression does not.
 - Use `Optional` as a return type only when absence is meaningful; never as a parameter type.
+- Separate side effects from conditions: perform the work first, then branch on the
+  result, keeping the `if` a pure decision.
 - Prefer using classes from java.util.concurrent.atomic over using the volatile keyword.
 
 ## JSON and Jackson (Spring)
@@ -157,12 +176,18 @@ refactoring Java in this repository.
 
 ## Testing
 - Use AssertJ assertions rather than raw JUnit assertions.
-- Do not prefix test methods with `test` or `should`; name them for the behavior.
-- Write minimal, meaningful tests. Do not test code that cannot fail (records, enums,
-  plain accessors).
-- Aim for a few focused tests per class, not many trivial ones.
-- A specific `isEqualTo` makes weaker checks (`isNotNull`, `startsWith`) on the same value
-  redundant.
+- Do not prefix test methods with `test` or `should`. Name each test after the rule it
+  verifies in the project's terms.
+- Every test must be able to fail for a plausible bug no other test would catch. Delete
+  tests that duplicate another test, and do not test what cannot fail, including records,
+  enums, accessors, and pure delegation.
+- Express inputs, boundaries, and edge-case variations of the same behavior as one
+  parameterized test rather than separate methods.
+- Assert the exact expected value or state with checks such as `isEqualTo` or
+  `containsExactly`. Checks such as `isNotNull`, `isNotEmpty`, `startsWith`, or
+  "no exception thrown" alone do not verify behavior.
+- Prefer one behavior per test with as many assertions as that behavior needs, rather
+  than separate tests each asserting one field.
 
 ## Comments and JavaDoc
 - Default to no comments; let names carry the meaning.
