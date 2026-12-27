@@ -1,6 +1,10 @@
 schema: spec-driven
 
 context: |
+  fg_bridge_server is a Java reimplementation of the Python project in
+  https://github.com/rmcdouga/FG_MCP_SERVER, with server.py as the primary starting point.
+  Use the Python implementation and its directly related modules as the behavioral reference
+  for required functionality; document intended differences or deliberate deviations in artifacts.
   Treat Fantasy Grounds bridge protocol behavior as an externally observable compatibility boundary.
   Analyze token/session validation, malformed input, safe errors, sensitive logging, state/epoch lifecycle,
   concurrency, and neighboring-component impact for every relevant change.
