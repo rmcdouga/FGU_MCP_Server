@@ -29,8 +29,11 @@ public class FgBridge implements FgBridgeIn {
 
 	@Override
 	public String guard(String token, String session, String fgmcp_req, String ai_after) {
-		// TODO This needs to be implemented.
-		throw new UnsupportedOperationException("Not yet implemented.");
+		log.info("guard(token={}, session={}, fgmcp_req={}, ai_after={})", token, session, fgmcp_req, ai_after);
+		fgServerState.validateIncomingRequest(token, session);
+		var response = new GuardResponse(true, fgServerState.serverEpoch());
+		log.info("guard() returning {}", response);
+		return jsonMapper.writeValueAsString(response);
 	}
 
 	@Override
@@ -71,4 +74,6 @@ public class FgBridge implements FgBridgeIn {
 	        return new HelloResponse(true, 2, serverEpoch, new TransportFeatures(true, true));
 	    }
 	}
+
+	public record GuardResponse(boolean ok, String serverEpoch) {}
 }

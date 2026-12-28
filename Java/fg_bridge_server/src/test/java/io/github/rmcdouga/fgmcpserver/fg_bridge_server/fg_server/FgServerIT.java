@@ -57,7 +57,6 @@ class FgServerIT {
 								 ;
 	}
 
-	@Disabled("Not yet implemented")
 	@Test
 	void testGuard(@Autowired FgServerState fgServerState) {
 		client.get().uri(ub->ub.path("/guard")
@@ -72,6 +71,47 @@ class FgServerIT {
 					.expectBody().jsonPath("$.ok").isEqualTo(true)
 								 .jsonPath("$.server_epoch").isEqualTo(fgServerState.serverEpoch())
 								 ;
+	}
+
+	@Test
+	void testGuard_wrongToken(@Autowired FgServerState fgServerState) {
+		client.get().uri(ub->ub.path("/guard")
+							   .queryParam("token", "wrongToken")
+							   .queryParam("session", "FgServerIT_session")
+							   .queryParam("_fgmcp_req", "FgServerIT_fgmcp_req")
+							   .queryParam("ai_after", "0")
+							   .build())
+					.accept(MediaType.APPLICATION_JSON)
+					.exchange()
+					.expectStatus().isUnauthorized()
+					.expectBody().jsonPath("$.ok").isEqualTo(false)
+								 .jsonPath("$.error").isEqualTo("token mismatch");
+	}
+
+	@Test
+	void testGuard_wrongSession(@Autowired FgServerState fgServerState) {
+		client.get().uri(ub->ub.path("/guard")
+							   .queryParam("token", fgServerState.token())
+							   .queryParam("session", "FgServerIT_session")
+							   .queryParam("_fgmcp_req", "FgServerIT_fgmcp_req")
+							   .queryParam("ai_after", "0")
+							   .build())
+					.accept(MediaType.APPLICATION_JSON)
+					.exchange()
+					.expectStatus().isOk()
+					.expectBody().jsonPath("$.ok").isEqualTo(true);
+
+		client.get().uri(ub->ub.path("/guard")
+							   .queryParam("token", fgServerState.token())
+							   .queryParam("session", "different_session")
+							   .queryParam("_fgmcp_req", "FgServerIT_fgmcp_req")
+							   .queryParam("ai_after", "0")
+							   .build())
+					.accept(MediaType.APPLICATION_JSON)
+					.exchange()
+					.expectStatus().isUnauthorized()
+					.expectBody().jsonPath("$.ok").isEqualTo(false)
+								 .jsonPath("$.error").isEqualTo("Unknown FG session; reconnect with /fgmcp start");
 	}
 
 	@Disabled("Not yet implemented")
