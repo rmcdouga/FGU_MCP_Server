@@ -93,4 +93,10 @@ public class FgBridgeInController  {
 	    public String handleFgServerStateExceptiont(FgServerState.InvalidTokenException ex) {
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
+
+	 @ExceptionHandler(FgServerState.InvalidSessionException.class)
+	 @ResponseStatus(HttpStatus.UNAUTHORIZED) // Returns 401
+	    public String handleFgServerStateInvalidSessionException(FgServerState.InvalidSessionException ex) {
+	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
+	    }
 }

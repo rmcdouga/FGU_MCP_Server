@@ -40,10 +40,29 @@ class FgBridgeTest {
 		JSONAssert.assertEquals(expected, result, true);
 	}
 
-	@Disabled("Not yet implemented")
 	@Test
-	void testGuard() {
-		fail("Not yet implemented");
+	void testGuard_Success() throws Exception {
+		String token = "1234567890";
+		String session = "session-1";
+		String expected = "{\"ok\":true,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\"}";
+		when(fgServerState.serverEpoch()).thenReturn("eaf6c28a9adb516b8c234feb");
+
+		String result = underTest.guard(token, session, "1-15", "0");
+
+		verify(fgServerState).validateIncomingRequest(token, session);
+		verify(fgServerState).serverEpoch();
+		JSONAssert.assertEquals(expected, result, true);
+	}
+
+	@Test
+	void testGuard_InvalidToken() {
+		String token = "wrong-token";
+		String session = "session-1";
+		doThrow(new FgServerState.InvalidTokenException("token mismatch")).when(fgServerState).validateIncomingRequest(token, session);
+
+		assertThrows(FgServerState.InvalidTokenException.class, () -> underTest.guard(token, session, "1-15", "0"));
+		verify(fgServerState).validateIncomingRequest(token, session);
+		verify(fgServerState, never()).serverEpoch();
 	}
 
 	@Disabled("Not yet implemented")

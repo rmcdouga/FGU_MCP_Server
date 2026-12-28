@@ -1,0 +1,35 @@
+schema: spec-driven
+
+context: |
+  fg_bridge_server is a Java reimplementation of the Python project in
+  https://github.com/rmcdouga/FG_MCP_SERVER, with server.py as the primary starting point.
+  Use the Python implementation and its directly related modules as the behavioral reference
+  for required functionality; document intended differences or deliberate deviations in artifacts.
+  Treat Fantasy Grounds bridge protocol behavior as an externally observable compatibility boundary.
+  Analyze token/session validation, malformed input, safe errors, sensitive logging, state/epoch lifecycle,
+  concurrency, and neighboring-component impact for every relevant change.
+
+rules:
+  proposal:
+    - State user-visible behavior and explicit out-of-scope behavior.
+    - Assess protocol compatibility, security and failure behavior, and neighboring-component impact.
+    - Identify coordinated work required outside fg_bridge_server.
+  specs:
+    - Describe requirements as observable protocol behavior, including compatibility and failure scenarios.
+  design:
+    - Cover session, epoch, and concurrency behavior whenever stateful behavior changes.
+    - Define malformed-input and error behavior at the bridge boundary.
+  tasks:
+    - Include focused unit tests and HTTP integration or contract tests for protocol changes.
+    - Cover reconnect, stale session/epoch, and failure paths where relevant.
+    - For behavior requiring live Fantasy Grounds, add disabled JUnit tests with manual-run instructions.
+
+operations:
+  apply:
+    guidance:
+      - Treat project-config constraints as normative unless an approved exception is recorded in the change.
+      - Stop and revise artifacts before implementing an undocumented protocol, security, state, or cross-component change.
+      - Do not require live Fantasy Grounds for routine automated verification; run disabled live tests manually only when emulation is insufficient.
+  archive:
+    guidance:
+      - Synchronize main specs and relevant user-facing documentation before archiving externally observable protocol or configuration changes.
