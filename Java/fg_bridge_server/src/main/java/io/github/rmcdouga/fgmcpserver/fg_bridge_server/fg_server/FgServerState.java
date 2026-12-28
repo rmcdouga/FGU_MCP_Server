@@ -1,5 +1,7 @@
 package io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 
@@ -35,7 +37,10 @@ public class FgServerState {
 	}
 
 	private void checkToken(String token) {
-		if (!token().equals(token)) {
+		var expectedToken = token();
+		if (token == null || expectedToken == null
+				|| !MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8),
+						expectedToken.getBytes(StandardCharsets.UTF_8))) {
 			throw new InvalidTokenException("token mismatch");
 		};
 	}
