@@ -23,6 +23,7 @@ refactoring Java in this repository.
   blocks, switch expressions.
 - Use `var` for locals when the type is obvious from the right-hand side.
 - Prefer switch expressions with arrow syntax over `case:` with `break`.
+- When branching on a value with a finite, known set of options—such as an enum, sealed type, or documented string/int domain—use a `switch`, not an `if`/`else` chain or ternary expression. Use a switch expression when selecting a value and an arrow-style switch statement when performing side effects. Explicitly enumerate every valid option and use `default` to throw a specific `IllegalArgumentException` or `IllegalStateException` for unexpected values. Continue using `if` for open-ended predicates, ranges, null checks, and independent boolean conditions; do not switch on `boolean`.
 - Use pattern matching for `instanceof` (no separate cast) and in `switch` for type dispatch.
 - Use the diamond operator `<>`. Never use raw generic types; always parameterize.
 - Prefer domain types over primitives and strings: `Path` over `String`, `URI` over
@@ -84,6 +85,7 @@ refactoring Java in this repository.
 - Extract non-trivial calculations and boolean conditions into named methods so call
   sites read as intent.
 - Use guard clauses (early return) over deeply nested `if`/`else`.
+- Prefer composable, expression-oriented validation: validators and assertion helpers should accept the value and return that same value, or a normalized value, so validated arguments can flow directly into the next call. Use a lazily supplied exception where different failure types or messages are required. Prefer this style to separate validation `if` blocks that only validate and throw, keeping the caller's control flow linear and readable.
 - Do not write empty pass-through delegate methods.
 
 ## Streams and collections

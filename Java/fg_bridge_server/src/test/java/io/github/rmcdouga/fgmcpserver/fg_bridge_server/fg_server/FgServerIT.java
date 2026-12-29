@@ -28,7 +28,7 @@ class FgServerIT {
 							   .queryParam("token", fgServerState.token())
 							   .queryParam("session", "FgServerIT_session")
 							   .queryParam("_fgmcp_req", "FgServerIT_fgmcp_req")
-							   .queryParam("info", "info")
+							   .queryParam("info", "{}")
 							   .build())
 					.accept(MediaType.APPLICATION_JSON)
 					.exchange()
@@ -47,13 +47,13 @@ class FgServerIT {
 							   .queryParam("token", "wrongToken")
 							   .queryParam("session", "FgServerIT_session")
 							   .queryParam("_fgmcp_req", "FgServerIT_fgmcp_req")
-							   .queryParam("info", "info")
+							   .queryParam("info", "{}")
 							   .build())
 					.accept(MediaType.APPLICATION_JSON)
 					.exchange()
 					.expectStatus().isUnauthorized()
 					.expectBody().jsonPath("$.ok").isEqualTo(false)
-								 .jsonPath("$.error").isEqualTo("token mismatch")
+								 .jsonPath("$.error").isEqualTo("Invalid pairing token")
 								 ;
 	}
 
@@ -85,7 +85,7 @@ class FgServerIT {
 					.exchange()
 					.expectStatus().isUnauthorized()
 					.expectBody().jsonPath("$.ok").isEqualTo(false)
-								 .jsonPath("$.error").isEqualTo("token mismatch");
+								 .jsonPath("$.error").isEqualTo("Invalid pairing token");
 	}
 
 	@Test
@@ -109,7 +109,7 @@ class FgServerIT {
 							   .build())
 					.accept(MediaType.APPLICATION_JSON)
 					.exchange()
-					.expectStatus().isUnauthorized()
+					.expectStatus().isBadRequest()
 					.expectBody().jsonPath("$.ok").isEqualTo(false)
 								 .jsonPath("$.error").isEqualTo("Unknown FG session; reconnect with /fgmcp start");
 	}

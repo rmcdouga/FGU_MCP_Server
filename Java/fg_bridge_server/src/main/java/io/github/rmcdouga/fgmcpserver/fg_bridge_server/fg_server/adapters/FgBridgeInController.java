@@ -2,6 +2,8 @@ package io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.adapters;
 
 import static java.util.Objects.*;
 
+import java.util.function.Supplier;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -39,18 +41,14 @@ public class FgBridgeInController  {
 	@GetMapping("hello")
 	public String hello(String token, String session, String _fgmcp_req, String info, String recover) {
 		final String methodName = "hello";
-		if (token == null) {
-			throw new FgServerState.InvalidTokenException("Invalid pairing token");
-		}
-		if (session == null) {
-			throw new FgServerState.InvalidSessionException("Invalid session or context");
-		}
-		String validatedInfo = info == null ? "{}" : info;
-		validateInfoObject(validatedInfo);
-		return fgBridgeIn.hello(token, session, _fgmcp_req, validatedInfo, recover);
+		return fgBridgeIn.hello(requireNonNullElseThrow(token, ()->new FgServerState.InvalidTokenException(MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName))), 
+								requireNonNullElseThrow(session, ()->new FgServerState.InvalidSessionException(MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName))), 
+								_fgmcp_req, 
+								validateInfoObject(requireNonNullElse(info, "{}")), 
+								recover);
 	}
 
-	private void validateInfoObject(String info) {
+	private String validateInfoObject(String info) {
 		try {
 			JsonNode infoNode = jsonMapper.readTree(info);
 			if (infoNode == null || !infoNode.isObject()) {
@@ -59,14 +57,22 @@ public class FgBridgeInController  {
 		} catch (JacksonException ex) {
 			throw new FgBridge.InvalidInfoException(INVALID_INFO_ERROR_MESSAGE, ex);
 		}
+		return info;
+	}
+	
+	private static <T, E extends Throwable> T requireNonNullElseThrow(T param, Supplier<E> exceptionSupplier) throws E {
+		if (param == null) {
+			throw exceptionSupplier.get();
+		}
+		return param;
 	}
 	
 	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-15&ai_after=0
 	@GetMapping("guard")
 	public String guard(String token, String session, String _fgmcp_req, String ai_after) {
 		final String methodName = "guard";
-		return fgBridgeIn.guard(requireNonNull(token, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName)),
-								requireNonNull(session, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName)), 
+		return fgBridgeIn.guard(requireNonNullElseThrow(token, ()->new FgServerState.InvalidTokenException(MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName))), 
+								requireNonNullElseThrow(session, ()->new FgServerState.InvalidSessionException(MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName))), 
 								requireNonNull(_fgmcp_req, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("_fgmcp_req", methodName)), 
 								requireNonNull(ai_after, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("ai_after", methodName)));		
 	}
@@ -75,8 +81,8 @@ public class FgBridgeInController  {
 	@GetMapping("poll")
 	public String poll(String token, String session, String _fgmcp_req, String epoch) {
 		final String methodName = "poll";
-		return fgBridgeIn.poll(requireNonNull(token, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName)), 
-							   requireNonNull(session, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName)), 
+		return fgBridgeIn.poll(requireNonNullElseThrow(token, ()->new FgServerState.InvalidTokenException(MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName))), 
+							   requireNonNullElseThrow(session, ()->new FgServerState.InvalidSessionException(MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName))), 
 							   requireNonNull(_fgmcp_req, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("_fgmcp_req", methodName)),
 							   requireNonNull(epoch, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("epoch", methodName)));
 	}
@@ -85,8 +91,8 @@ public class FgBridgeInController  {
 	@GetMapping("tick")
 	public String tick(String token, String session, String _fgmcp_req, String ai_after) {
 		final String methodName = "tick";
-		return fgBridgeIn.tick(requireNonNull(token, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName)),
-							   requireNonNull(session, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName)),
+		return fgBridgeIn.tick(requireNonNullElseThrow(token, ()->new FgServerState.InvalidTokenException(MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName))), 
+							   requireNonNullElseThrow(session, ()->new FgServerState.InvalidSessionException(MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName))),
 							   requireNonNull(_fgmcp_req, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("_fgmcp_req", methodName)),
 							   requireNonNull(ai_after, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("ai_after", methodName)));		
 	}
@@ -95,8 +101,8 @@ public class FgBridgeInController  {
 	@GetMapping("upload")
 	public String upload(String token, String session, String _fgmcp_req, String total, String transfer, String upload, String data, String index) {
 		final String methodName = "upload";
-		return fgBridgeIn.upload(requireNonNull(token, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName)),
-								 requireNonNull(session, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName)),
+		return fgBridgeIn.upload(requireNonNullElseThrow(token, ()->new FgServerState.InvalidTokenException(MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName))), 
+								 requireNonNullElseThrow(session, ()->new FgServerState.InvalidSessionException(MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName))),
 								 requireNonNull(_fgmcp_req, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("_fgmcp_req", methodName)),
 								 requireNonNull(total, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("total", methodName)),
 								 requireNonNull(transfer, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("transfer", methodName)),
@@ -108,24 +114,28 @@ public class FgBridgeInController  {
 	 @ExceptionHandler(NullPointerException.class)
 	 @ResponseStatus(HttpStatus.BAD_REQUEST) // Returns 400
 	    public String handleNullPointer(NullPointerException ex) {
+		 	log.error("NullPointerException occurred: {}", ex.getMessage(), ex);
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
 
 	 @ExceptionHandler(FgBridge.InvalidInfoException.class)
 	 @ResponseStatus(HttpStatus.BAD_REQUEST)
 	    public String handleInvalidInfo(FgBridge.InvalidInfoException ex) {
+		 	log.error("InvalidInfoException occurred: {}", ex.getMessage(), ex);
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
 
 	 @ExceptionHandler(FgServerState.InvalidTokenException.class)
 	 @ResponseStatus(HttpStatus.UNAUTHORIZED) // Returns 401
 	    public String handleFgServerStateExceptiont(FgServerState.InvalidTokenException ex) {
+		 	log.error("InvalidTokenException occurred: {}", ex.getMessage(), ex);
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
 
 	 @ExceptionHandler(FgServerState.InvalidSessionException.class)
 	 @ResponseStatus(HttpStatus.BAD_REQUEST) // Returns 401
 	    public String handleFgServerStateInvalidSessionException(FgServerState.InvalidSessionException ex) {
+		 	log.error("InvalidSessionException occurred: {}", ex.getMessage(), ex);
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
 }
