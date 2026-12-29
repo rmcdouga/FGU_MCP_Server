@@ -7,6 +7,8 @@ import org.json.JSONException;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -33,11 +35,44 @@ class FgBridgeTest {
 		String expected = "{\"ok\":true,\"protocol\":2,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\",\"transport_features\":{\"guard\":true,\"diagnostics\":true}}";
 		when(fgServerState.serverEpoch()).thenReturn("eaf6c28a9adb516b8c234feb");
 		
-		String result = underTest.hello("1234567890", "session-1", null, "{\"ruleset\":\"5E\",\"host\":true,\"version\":\"0.4.12\",\"campaign\":\"SimpleTestCampaign\"}");
+		String result = underTest.hello("1234567890", "session-1", null, "{\"ruleset\":\"5E\",\"host\":true,\"version\":\"0.4.12\",\"campaign\":\"SimpleTestCampaign\"}", null);
 		
 		verify(fgServerState).serverEpoch();
 		IO.println(result);
 		JSONAssert.assertEquals(expected, result, true);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"not-json", "[]", "\"text\"", "true", "1", "null"})
+	void testHello_InvalidInfoJsonObject(String invalidInfo) {
+		assertThrows(FgBridge.InvalidInfoException.class,
+				() -> underTest.hello("1234567890", "session-1", "1-1", invalidInfo, null));
+		verify(fgServerState).validateIncomingHelloRequest("1234567890", "session-1");
+	}
+
+	@Test
+	void testHello_StoresContextAndAllowsSessionChange() {
+		when(fgServerState.serverEpoch()).thenReturn("eaf6c28a9adb516b8c234feb");
+
+		underTest.hello("1234567890", "session-1", null, "{\"campaign\":\"One\"}", null);
+		underTest.hello("1234567890", "session-2", null, "{\"campaign\":\"Two\"}", null);
+
+		assertEquals("session-2", underTest.activeSession());
+		assertEquals("{\"campaign\":\"Two\"}", underTest.activeInfo());
+		verify(fgServerState).validateIncomingHelloRequest("1234567890", "session-1");
+		verify(fgServerState).validateIncomingHelloRequest("1234567890", "session-2");
+	}
+
+	@Test
+	void testHello_SameSessionPreservesContext() {
+		when(fgServerState.serverEpoch()).thenReturn("eaf6c28a9adb516b8c234feb");
+
+		underTest.hello("1234567890", "session-1", null, "{\"campaign\":\"One\"}", null);
+		underTest.hello("1234567890", "session-1", null, "{\"campaign\":\"One\"}", null);
+
+		assertEquals("session-1", underTest.activeSession());
+		assertEquals("{\"campaign\":\"One\"}", underTest.activeInfo());
+		verify(fgServerState, times(2)).validateIncomingHelloRequest("1234567890", "session-1");
 	}
 
 	@Test

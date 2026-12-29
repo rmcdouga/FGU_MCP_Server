@@ -20,8 +20,8 @@ public class FgServerConfiguration {
 	}
 	
 	@Bean
-	FgBridgeInController fgBridgeInController(FgBridgeIn fgBridgeIn) {
-		return new FgBridgeInController(fgBridgeIn);
+	FgBridgeInController fgBridgeInController(FgBridgeIn fgBridgeIn, JsonMapper jsonMapper) {
+		return new FgBridgeInController(fgBridgeIn, jsonMapper);
 	}
 	
 	@Bean

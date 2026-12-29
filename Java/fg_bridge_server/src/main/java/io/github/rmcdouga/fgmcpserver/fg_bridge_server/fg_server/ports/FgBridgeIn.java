@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 public interface FgBridgeIn {
 
-	String hello(String token, String session, String fgmcp_req, String info);
+	String hello(String token, String session, String fgmcp_req, String info, String recover);
 
 	String guard(String token, String session, String fgmcp_req, String ai_after);
 

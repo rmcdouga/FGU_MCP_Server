@@ -53,7 +53,7 @@ class FgBridgeInControllerTest {
 		String param_value_info = "{\"ruleset\":\"5E\",\"host\":true,\"version\":\"0.4.12\",\"campaign\":\"SimpleTestCampaign\"}";
 		IO.println(param_value_info);
 		String expected = "{\"ok\":true,\"protocol\":2,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\",\"transport_features\":{\"guard\":true,\"diagnostics\":true}}";
-		when(fgBridgeIn.hello(anyString(), anyString(), anyString(), anyString()))
+		when(fgBridgeIn.hello(anyString(), anyString(), anyString(), anyString(), isNull()))
 			.thenReturn(expected);
 		
 		// Act
@@ -73,11 +73,11 @@ class FgBridgeInControllerTest {
 							.isEqualTo(expected);
 		
 		// Assert
-		verify(fgBridgeIn).hello(param_value_token, param_value_session, param_value_fgmcp_req, param_value_info);		
+		verify(fgBridgeIn).hello(param_value_token, param_value_session, param_value_fgmcp_req, param_value_info, null);
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"token", "session", "_fgmcp_req", "info"})
+	@ValueSource(strings = {"token", "session"})
 	void testHello_missingParameter(String missingParamName) {
 		// Arrange
 		MissingParameterBuilder missingParamBuilder = new MissingParameterBuilder(missingParamName);
@@ -86,11 +86,13 @@ class FgBridgeInControllerTest {
 		String param_value_fgmcp_req = "1-1";
 		String param_value_info = "{\"ruleset\":\"5E\",\"host\":true,\"version\":\"0.4.12\",\"campaign\":\"SimpleTestCampaign\"}";
 
-		String expected = "{\"ok\": false, \"error\": \"%s parameter was not provided in hello request\"}".formatted(missingParamName);
+		String expected = missingParamName.equals("token")
+				? "{\"ok\": false, \"error\": \"Invalid pairing token\"}"
+				: "{\"ok\": false, \"error\": \"Invalid session or context\"}";
 		
 		// Act
 		// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-1&info=%7B%22ruleset%22%3A%225E%22%2C%22host%22%3Atrue%2C%22version%22%3A%220.4.12%22%2C%22campaign%22%3A%22SimpleTestCampaign%22%7D
-		restTestClient.get().uri(missingParamBuilder.fromPath("/bridge/hello")
+		var responseSpec = restTestClient.get().uri(missingParamBuilder.fromPath("/bridge/hello")
 									   .queryParamIfNotMissing(PARAM_NAME_TOKEN, param_value_token)
 									   .queryParamIfNotMissing(PARAM_NAME_SESSION, param_value_session)
 									   .queryParamIfNotMissing(PARAM_NAME_FGMCP_REQ, param_value_fgmcp_req)
@@ -99,13 +101,68 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.exchange();
+		if (missingParamName.equals("token")) {
+			responseSpec.expectStatus().isUnauthorized();
+		} else {
+			responseSpec.expectStatus().isBadRequest();
+		}
+		responseSpec.expectBody(String.class).isEqualTo(expected);
+
+		// Assert
+		verifyNoInteractions(fgBridgeIn);
+	}
+
+	@Test
+	void testHello_missingOptionalParameters() {
+		// Arrange
+		String param_value_token = "9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11";
+		String param_value_session = "1797371901-485413";
+		String expected = "{\"ok\":true,\"protocol\":2,\"server_epoch\":\"eaf6c28a9adb516b8c234feb\",\"transport_features\":{\"guard\":true,\"diagnostics\":true}}";
+		when(fgBridgeIn.hello(anyString(), anyString(), isNull(), eq("{}"), isNull()))
+			.thenReturn(expected);
+
+		// Act
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/hello")
+									   .queryParam(PARAM_NAME_TOKEN, param_value_token)
+									   .queryParam(PARAM_NAME_SESSION, param_value_session)
+									   .build()
+									   .encode()
+									   .toUri())
+							.exchange()
+							.expectStatus().isOk()
+							.expectBody(String.class)
+							.isEqualTo(expected);
+
+		// Assert
+		verify(fgBridgeIn).hello(param_value_token, param_value_session, null, "{}", null);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"not-json", "[]", "\"text\"", "true", "1", "null"})
+	void testHello_invalidInfoJsonObject(String invalidInfo) {
+		// Arrange
+		String param_value_token = "9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11";
+		String param_value_session = "1797371901-485413";
+		String param_value_fgmcp_req = "1-1";
+		String expected = "{\"ok\": false, \"error\": \"info parameter must be a valid JSON object\"}";
+
+		// Act
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/hello")
+									   .queryParam(PARAM_NAME_TOKEN, param_value_token)
+									   .queryParam(PARAM_NAME_SESSION, param_value_session)
+									   .queryParam(PARAM_NAME_FGMCP_REQ, param_value_fgmcp_req)
+									   .queryParam(PARAM_NAME_INFO, invalidInfo)
+									   .build()
+									   .encode()
+									   .toUri())
 							.exchange()
 							.expectStatus().isBadRequest()
 							.expectBody(String.class)
 							.isEqualTo(expected);
-		
+
 		// Assert
-		verifyNoInteractions(fgBridgeIn);		
+		verifyNoInteractions(fgBridgeIn);
 	}
 
 	@Test

@@ -12,7 +12,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.FgServerState;
+import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.FgBridge;
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeIn;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 @RestController
 @RequestMapping("/bridge")
@@ -20,22 +24,41 @@ public class FgBridgeInController  {
 	private static final Logger log = LoggerFactory.getLogger(FgBridgeInController.class);
 	
 	private static final String MISSING_PARAM_ERROR_MESSAGE = "%s parameter was not provided in %s request";
+	private static final String INVALID_INFO_ERROR_MESSAGE = "info parameter must be a valid JSON object";
 	
 	private final FgBridgeIn fgBridgeIn;
+	private final JsonMapper jsonMapper;
 
-	public FgBridgeInController(FgBridgeIn fgBridgeIn) {
+	public FgBridgeInController(FgBridgeIn fgBridgeIn, JsonMapper jsonMapper) {
 		this.fgBridgeIn = fgBridgeIn;
+		this.jsonMapper = jsonMapper;
 		super();
 	}
 	
 	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-1&info=%7B%22ruleset%22%3A%225E%22%2C%22host%22%3Atrue%2C%22version%22%3A%220.4.12%22%2C%22campaign%22%3A%22SimpleTestCampaign%22%7D
 	@GetMapping("hello")
-	public String hello(String token, String session, String _fgmcp_req, String info) {
+	public String hello(String token, String session, String _fgmcp_req, String info, String recover) {
 		final String methodName = "hello";
-		return fgBridgeIn.hello(requireNonNull(token, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("token", methodName)), 
-								requireNonNull(session, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("session", methodName)), 
-								requireNonNull(_fgmcp_req, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("_fgmcp_req", methodName)), 
-								requireNonNull(info, ()->MISSING_PARAM_ERROR_MESSAGE.formatted("info", methodName)));		
+		if (token == null) {
+			throw new FgServerState.InvalidTokenException("Invalid pairing token");
+		}
+		if (session == null) {
+			throw new FgServerState.InvalidSessionException("Invalid session or context");
+		}
+		String validatedInfo = info == null ? "{}" : info;
+		validateInfoObject(validatedInfo);
+		return fgBridgeIn.hello(token, session, _fgmcp_req, validatedInfo, recover);
+	}
+
+	private void validateInfoObject(String info) {
+		try {
+			JsonNode infoNode = jsonMapper.readTree(info);
+			if (infoNode == null || !infoNode.isObject()) {
+				throw new FgBridge.InvalidInfoException(INVALID_INFO_ERROR_MESSAGE);
+			}
+		} catch (JacksonException ex) {
+			throw new FgBridge.InvalidInfoException(INVALID_INFO_ERROR_MESSAGE, ex);
+		}
 	}
 	
 	// token=9cfae89ac504066a9bdc2368970b552acbe7cea66caea5f7f6d0cb5ffa8a9b11&session=1797371901-485413&_fgmcp_req=1-15&ai_after=0
@@ -88,6 +111,12 @@ public class FgBridgeInController  {
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }
 
+	 @ExceptionHandler(FgBridge.InvalidInfoException.class)
+	 @ResponseStatus(HttpStatus.BAD_REQUEST)
+	    public String handleInvalidInfo(FgBridge.InvalidInfoException ex) {
+	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
+	    }
+
 	 @ExceptionHandler(FgServerState.InvalidTokenException.class)
 	 @ResponseStatus(HttpStatus.UNAUTHORIZED) // Returns 401
 	    public String handleFgServerStateExceptiont(FgServerState.InvalidTokenException ex) {
@@ -95,7 +124,7 @@ public class FgBridgeInController  {
 	    }
 
 	 @ExceptionHandler(FgServerState.InvalidSessionException.class)
-	 @ResponseStatus(HttpStatus.UNAUTHORIZED) // Returns 401
+	 @ResponseStatus(HttpStatus.BAD_REQUEST) // Returns 401
 	    public String handleFgServerStateInvalidSessionException(FgServerState.InvalidSessionException ex) {
 	        return "{\"ok\": false, \"error\": \"%s\"}".formatted(ex.getMessage());
 	    }

@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeIn;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 public class FgBridge implements FgBridgeIn {
@@ -18,13 +20,56 @@ public class FgBridge implements FgBridgeIn {
 		super();
 	}
 
+	private String activeSession;
+	private String activeInfo = "{}";
+
+	String activeSession() {
+		return activeSession;
+	}
+
+	String activeInfo() {
+		return activeInfo;
+	}
+
 	@Override
-	public String hello(String token, String session, String fgmcp_req, String info) {
+	public synchronized String hello(String token, String session, String fgmcp_req, String info, String recover) {
 		log.info("hello(token={}, session={}, fgmcp_req={}, info={})", token, session, fgmcp_req, info);
-		fgServerState.validateIncomingRequest(token, session);
+		fgServerState.validateIncomingHelloRequest(token, session);
+		if (info == null) {
+			info = "{}";
+		}
+		validateInfoObject(info);
+		if (!session.equals(activeSession)) {
+			activeSession = session;
+			activeInfo = info;
+		}
 		var response = new HelloResponse(true, 2, fgServerState.serverEpoch(), new HelloResponse.TransportFeatures(true, true));
 		log.info("hello() returning {}", response);
 		return jsonMapper.writeValueAsString(response);
+	}
+
+	private void validateInfoObject(String info) {
+		if (info == null) {
+			throw new InvalidInfoException("info parameter must be a valid JSON object");
+		}
+		try {
+			JsonNode infoNode = jsonMapper.readTree(info);
+			if (infoNode == null || !infoNode.isObject()) {
+				throw new InvalidInfoException("info parameter must be a valid JSON object");
+			}
+		} catch (JacksonException ex) {
+			throw new InvalidInfoException("info parameter must be a valid JSON object", ex);
+		}
+	}
+
+	public static class InvalidInfoException extends IllegalArgumentException {
+		public InvalidInfoException(String message) {
+			super(message);
+		}
+
+		public InvalidInfoException(String message, Throwable cause) {
+			super(message, cause);
+		}
 	}
 
 	@Override
