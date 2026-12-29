@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
@@ -22,8 +23,11 @@ import io.github.rmcdouga.fgmcpserver.fg_bridge_server.fg_server.ports.FgBridgeI
 
 @WebMvcTest(FgBridgeInController.class)
 @AutoConfigureRestTestClient
+@Import(BridgeLoopbackBoundaryFilter.class)
 class FgBridgeInControllerTest {
 	private static final Logger log = LoggerFactory.getLogger(FgBridgeInControllerTest.class);
+	private static final String LOOPBACK_HOST_HEADER = "127.0.0.1:80";
+	private static final String LOOPBACK_REJECT_JSON = "{\"ok\": false, \"error\": \"Only direct loopback clients are accepted\"}";
 
 	private static final String PARAM_NAME_TOKEN = "token";
 	private static final String PARAM_NAME_SESSION = "session";
@@ -68,6 +72,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isOk()
 							.expectBody(String.class)
@@ -75,6 +80,64 @@ class FgBridgeInControllerTest {
 		
 		// Assert
 		verify(fgBridgeIn).hello(param_value_token, param_value_session, param_value_fgmcp_req, param_value_info, null);
+	}
+
+	@Test
+	void testHello_rejectsNonLoopbackHost() {
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/hello")
+								   .queryParam(PARAM_NAME_TOKEN, "valid-token")
+								   .queryParam(PARAM_NAME_SESSION, "1797371901-485413")
+								   .queryParam(PARAM_NAME_FGMCP_REQ, "1-1")
+								   .queryParam(PARAM_NAME_INFO, "{}")
+								   .build()
+								   .encode()
+								   .toUri())
+							.header("Host", "localhost:80")
+							.exchange()
+							.expectStatus().isForbidden()
+							.expectBody(String.class)
+							.isEqualTo(LOOPBACK_REJECT_JSON);
+
+		verifyNoInteractions(fgBridgeIn);
+	}
+
+	@Test
+	void testHello_rejectsOriginHeader() {
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/hello")
+								   .queryParam(PARAM_NAME_TOKEN, "valid-token")
+								   .queryParam(PARAM_NAME_SESSION, "1797371901-485413")
+								   .queryParam(PARAM_NAME_FGMCP_REQ, "1-1")
+								   .queryParam(PARAM_NAME_INFO, "{}")
+								   .build()
+								   .encode()
+								   .toUri())
+							.header("Host", LOOPBACK_HOST_HEADER)
+							.header("Origin", "http://127.0.0.1:80")
+							.exchange()
+							.expectStatus().isForbidden()
+							.expectBody(String.class)
+							.isEqualTo(LOOPBACK_REJECT_JSON);
+
+		verifyNoInteractions(fgBridgeIn);
+	}
+
+	@Test
+	void testHello_boundaryFailurePrecedesTokenValidation() {
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/hello")
+								   .queryParam(PARAM_NAME_TOKEN, "invalid-token")
+								   .queryParam(PARAM_NAME_SESSION, "1797371901-485413")
+								   .queryParam(PARAM_NAME_FGMCP_REQ, "1-1")
+								   .queryParam(PARAM_NAME_INFO, "{}")
+								   .build()
+								   .encode()
+								   .toUri())
+							.header("Host", "localhost:80")
+							.exchange()
+							.expectStatus().isForbidden()
+							.expectBody(String.class)
+							.isEqualTo(LOOPBACK_REJECT_JSON);
+
+		verifyNoInteractions(fgBridgeIn);
 	}
 
 	@ParameterizedTest
@@ -102,6 +165,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange();
 		
 		switch(missingParamName) {
@@ -131,6 +195,7 @@ class FgBridgeInControllerTest {
 									   .build()
 									   .encode()
 									   .toUri())
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isOk()
 							.expectBody(String.class)
@@ -158,6 +223,7 @@ class FgBridgeInControllerTest {
 									   .build()
 									   .encode()
 									   .toUri())
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isBadRequest()
 							.expectBody(String.class)
@@ -190,6 +256,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isOk()
 							.expectBody(String.class)
@@ -197,6 +264,45 @@ class FgBridgeInControllerTest {
 		
 		// Assert
 		verify(fgBridgeIn).guard(param_value_token, param_value_session, param_value_fgmcp_req, param_value_ai_after);
+	}
+
+	@Test
+	void testGuard_rejectsNonLoopbackHost() {
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/guard")
+								   .queryParam(PARAM_NAME_TOKEN, "valid-token")
+								   .queryParam(PARAM_NAME_SESSION, "1797371901-485413")
+								   .queryParam(PARAM_NAME_FGMCP_REQ, "1-1")
+								   .queryParam(PARAM_NAME_AI_AFTER, "0")
+								   .build()
+								   .encode()
+								   .toUri())
+							.header("Host", "localhost:80")
+							.exchange()
+							.expectStatus().isForbidden()
+							.expectBody(String.class)
+							.isEqualTo(LOOPBACK_REJECT_JSON);
+
+		verifyNoInteractions(fgBridgeIn);
+	}
+
+	@Test
+	void testGuard_rejectsOriginHeader() {
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/guard")
+								   .queryParam(PARAM_NAME_TOKEN, "valid-token")
+								   .queryParam(PARAM_NAME_SESSION, "1797371901-485413")
+								   .queryParam(PARAM_NAME_FGMCP_REQ, "1-1")
+								   .queryParam(PARAM_NAME_AI_AFTER, "0")
+								   .build()
+								   .encode()
+								   .toUri())
+							.header("Host", LOOPBACK_HOST_HEADER)
+							.header("Origin", "http://127.0.0.1:80")
+							.exchange()
+							.expectStatus().isForbidden()
+							.expectBody(String.class)
+							.isEqualTo(LOOPBACK_REJECT_JSON);
+
+		verifyNoInteractions(fgBridgeIn);
 	}
 
 	@ParameterizedTest
@@ -224,6 +330,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange();
 		switch(missingParamName) {
 			case "token" -> responseSpec.expectStatus().isUnauthorized();
@@ -261,6 +368,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isOk()
 							.expectBody(String.class)
@@ -268,6 +376,24 @@ class FgBridgeInControllerTest {
 		
 		// Assert
 		verify(fgBridgeIn).poll(param_value_token, param_value_session, param_value_fgmcp_req, param_value_epoch);
+	}
+
+	@Test
+	void testPoll_boundaryFailurePrecedesPollValidation() {
+		restTestClient.get().uri(UriComponentsBuilder.fromPath("/bridge/poll")
+								   .queryParam(PARAM_NAME_TOKEN, "valid-token")
+								   .queryParam(PARAM_NAME_SESSION, "1797371901-485413")
+								   .queryParam(PARAM_NAME_FGMCP_REQ, "1-1")
+								   .build()
+								   .encode()
+								   .toUri())
+							.header("Host", "localhost:80")
+							.exchange()
+							.expectStatus().isForbidden()
+							.expectBody(String.class)
+							.isEqualTo(LOOPBACK_REJECT_JSON);
+
+		verifyNoInteractions(fgBridgeIn);
 	}
 
 	@ParameterizedTest
@@ -295,6 +421,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange();
 		switch(missingParamName) {
 			case "token" -> responseSpec.expectStatus().isUnauthorized();
@@ -332,6 +459,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isOk()
 							.expectBody(String.class)
@@ -366,6 +494,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange();
 		switch(missingParamName) {
 			case "token" -> responseSpec.expectStatus().isUnauthorized();
@@ -413,6 +542,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange()
 							.expectStatus().isOk()
 							.expectBody(String.class)
@@ -464,6 +594,7 @@ class FgBridgeInControllerTest {
 									   .encode()
 									   .toUri()
 									   )
+							.header("Host", LOOPBACK_HOST_HEADER)
 							.exchange();
 		switch(missingParamName) {
 			case "token" -> responseSpec.expectStatus().isUnauthorized();
