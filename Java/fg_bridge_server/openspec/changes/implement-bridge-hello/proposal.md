@@ -6,14 +6,18 @@ The Java bridge server exposes `/bridge/hello`, but its implementation and propo
 
 ## What Changes
 
-- Require `token`, `session`, `_fgmcp_req`, and `info` query parameters for `/bridge/hello`.
+- Use the Python reference implementation as the behavioral authority whenever existing Java parameter handling differs.
+- Preserve Python `/bridge/hello` parameter behavior:
+  - `token` is authenticated by the bridge HTTP boundary; missing or mismatched tokens return HTTP 401 with `Invalid pairing token`.
+  - `session` must match the valid bridge session format; missing or invalid sessions return HTTP 400 with `Invalid session or context`.
+  - `_fgmcp_req` is optional and ignored; its absence or value does not alter the success response.
+  - `info` is optional at the Python HTTP boundary and defaults to `{}` when omitted.
 - Parse `info` as JSON and accept only a JSON object. Reject malformed JSON and any JSON scalar or array with HTTP 400 and `{"ok": false, "error": "..."}`.
 - Store the validated object as the active bridge context when the session changes.
 - Bind the new session and context to the DM state, including campaign and ruleset context used to initialize DM campaign state.
 - Preserve the active context for repeated `/bridge/hello` calls on the same session.
 - Retain the existing successful response shape, including protocol 2, the current server epoch, DM state, and transport features.
 - When `recover=1` is present, mark pending jobs for the recovered session as interrupted and clear incomplete uploads. This behavior is independent of `info` validation.
-- Explicitly treat missing `info` as a compatibility decision: the Python reference defaults a missing `info` parameter to `{}` and accepts it as an object, while the Java HTTP boundary currently rejects a missing parameter. The proposal requires choosing whether to preserve Python behavior or retain Java's explicit required-parameter contract.
 
 ## Capabilities
 
@@ -29,4 +33,4 @@ The Java bridge server exposes `/bridge/hello`, but its implementation and propo
 - Uses Jackson JSON parsing at the HTTP/bridge boundary; malformed input must be translated into safe HTTP 400 failures.
 - Protocol compatibility depends on preserving the existing session, epoch, and transport response fields.
 - Security impact is limited to rejecting malformed context and avoiding cross-session state reuse.
-- Coordinated work may be required if the Java service chooses Python-compatible default handling for missing `info`, as that differs from the current controller's missing-parameter contract.
+- Coordinated work is limited to the Java bridge server; no external protocol or extension change is required.
