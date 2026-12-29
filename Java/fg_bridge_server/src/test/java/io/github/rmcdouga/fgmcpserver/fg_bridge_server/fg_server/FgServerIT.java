@@ -18,7 +18,7 @@ class FgServerIT {
 	@BeforeEach
 	void setup() {
 		 client = RestTestClient.bindToServer()
-					.baseUrl("http://localhost:%d/bridge".formatted(port))
+					.baseUrl("http://127.0.0.1:%d/bridge".formatted(port))
 					.build();
 	}
 
