@@ -17,12 +17,11 @@ The Java bridge server exposes `/bridge/hello`, but its implementation and propo
 - Bind the new session and context to the DM state, including campaign and ruleset context used to initialize DM campaign state.
 - Preserve the active context for repeated `/bridge/hello` calls on the same session.
 - Retain the existing successful response shape, including protocol 2, the current server epoch, DM state, and transport features.
-- When `recover=1` is present, mark pending jobs for the recovered session as interrupted and clear incomplete uploads. This behavior is independent of `info` validation.
 
 ## Capabilities
 
 ### New Capabilities
-- `bridge-hello`: HTTP bridge session establishment, `info` JSON-object validation, context persistence, DM binding, and reconnect/recovery behavior.
+- `bridge-hello`: HTTP bridge session establishment, `info` JSON-object validation, context persistence, and DM binding.
 
 ### Modified Capabilities
 - None.

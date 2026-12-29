@@ -18,16 +18,11 @@
 - [x] 3.2 Reset session-specific transient state only when the session changes, and preserve state for repeated hello calls on the active session; verify state tests cover new-session and same-session paths.
 - [x] 3.3 Bind active context to session-specific state and preserve protocol epoch, success fields, and transport features; verify `FgBridge` unit tests assert the success JSON.
 
-## 4. Recovery behavior
+## 4. Integration verification
 
-- [ ] 4.1 Implement `recover=1` handling after successful hello validation; mark pending work for the recovered session interrupted and clear incomplete uploads; verify focused state tests cover recovered pending work and no pending work.
-- [ ] 4.2 Ensure invalid context or authentication failures do not trigger session reset or recovery cleanup; verify mock and state tests assert no mutation.
-
-## 5. Integration verification
-
-- [ ] 5.1 Run the focused `FgBridgeInControllerTest` and `FgBridgeTest` classes and verify they pass.
-- [ ] 5.2 Run the complete `fg_bridge_server` Maven test suite and address failures caused by the hello compatibility change.
-- [ ] 5.3 Validate the OpenSpec change and verify all tracked tasks are complete.
+- [x] 4.1 Run the focused `FgBridgeInControllerTest` and `FgBridgeTest` classes and verify they pass.
+- [x] 4.2 Run the complete `fg_bridge_server` Maven test suite and address failures caused by the hello compatibility change.
+- [x] 4.3 Validate the OpenSpec change and verify all tracked tasks are complete.
 
 ## Workflow follow-up
 

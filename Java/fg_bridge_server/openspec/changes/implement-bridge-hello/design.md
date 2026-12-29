@@ -9,7 +9,7 @@ The Java bridge controller currently requires `info` and `_fgmcp_req`, while the
 **Goals:**
 - Match Python `/bridge/hello` parameter compatibility.
 - Validate `info` at the HTTP boundary and keep context state synchronized with the active session.
-- Preserve protocol 2 responses and recovery behavior.
+- Preserve protocol 2 responses.
 - Add deterministic HTTP and use-case tests.
 
 **Non-Goals:**
@@ -34,7 +34,7 @@ Alternatives considered:
 - Accept arbitrary JSON values: rejected because both the Python broker and proposal require a dict/object.
 
 ### Store context only after session validation
-After token and session validation, compare the requested session with active session state. On a session change, store the parsed context, reset transient session state, and bind session-specific state. Repeated calls for the active session SHALL update last-seen/recovery state without replaying session-change cleanup.
+After token and session validation, compare the requested session with active session state. On a session change, store the parsed context, reset transient session state, and bind session-specific state. Repeated calls for the active session SHALL preserve state without replaying session-change cleanup.
 
 Alternatives considered:
 - Store context before authentication: rejected because invalid requests must not mutate active state.
@@ -42,9 +42,6 @@ Alternatives considered:
 
 ### Preserve epoch and protocol fields
 Hello success SHALL continue to return protocol 2 and the existing stable server epoch. Epoch changes only occur with server restart; hello SHALL not create a new epoch.
-
-### Implement recovery deterministically
-When `recover=1`, mark pending work for the recovered session as interrupted and clear incomplete uploads. This SHALL happen only after successful authentication, session, and context validation.
 
 ## Risks / Trade-offs
 

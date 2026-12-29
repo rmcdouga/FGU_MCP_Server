@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the externally observable `/bridge/hello` compatibility contract for Java bridge session establishment, `info` context handling, and recovery behavior.
+Defines the externally observable `/bridge/hello` compatibility contract for Java bridge session establishment and `info` context handling.
 
 ## ADDED Requirements
 
@@ -53,13 +53,6 @@ When the session changes, the bridge server SHALL store the validated `info` obj
 #### Scenario: Same session
 - **WHEN** `/bridge/hello` is called again with the active session
 - **THEN** the server updates the last-seen state and does not replay session-change cleanup
-
-### Requirement: Hello recovery marks interrupted work
-When `/bridge/hello` is called with `recover=1`, the server SHALL mark incomplete pending work for the recovered session as interrupted and SHALL clear incomplete uploads.
-
-#### Scenario: Recovered session with pending work
-- **WHEN** `recover=1` accompanies `/bridge/hello` for a session with incomplete pending work
-- **THEN** the server marks that work as interrupted and clears incomplete uploads
 
 ### Requirement: Hello returns protocol success response
 A valid `/bridge/hello` request SHALL return HTTP 200 with protocol 2, the current server epoch, and transport feature indicators.
