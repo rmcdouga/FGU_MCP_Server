@@ -60,3 +60,10 @@ A valid `/bridge/hello` request SHALL return HTTP 200 with protocol 2, the curre
 #### Scenario: Successful hello
 - **WHEN** `/bridge/hello` receives valid token, session, and `info` context
 - **THEN** the server returns `ok: true`, protocol `2`, `server_epoch`, and transport features including `guard: true` and `diagnostics: true`
+
+### Requirement: Hello processing requires passing loopback boundary
+The bridge server SHALL evaluate `/bridge/hello` only after the shared `/bridge/*` loopback boundary check passes.
+
+#### Scenario: Hello is rejected by loopback boundary before endpoint processing
+- **WHEN** `/bridge/hello` request headers violate the shared loopback boundary rules
+- **THEN** the server returns the shared HTTP 403 loopback-boundary failure response and does not proceed to hello token/session/info handling
