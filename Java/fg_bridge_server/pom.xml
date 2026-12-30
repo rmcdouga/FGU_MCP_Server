@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>27</java.version>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
+		<spring-doc.version>3.3.1</spring-doc.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -38,7 +39,7 @@
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>3.2.1</version>
+			<version>${spring-doc.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>
